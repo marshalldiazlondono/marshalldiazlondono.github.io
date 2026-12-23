@@ -13,15 +13,12 @@ toc: false
 
 ### Marshall Diaz-Londoño {.hero-name}
 
-**Estudiante de Maestría en Oceanografía Costera**  
-Instituto de Investigaciones Oceanológicas (UABC)
-
 ::: {.social-links}
 [<i class="bi bi-envelope-fill"></i>](mailto:marshalldiazlondono@gmail.com)
 [<i class="bi bi-github"></i>](https://github.com/marshalldiazlondono)
 [<i class="bi bi-linkedin"></i>](https://linkedin.com/in/marshalldiazlondono-ing)
 [<i class="bi bi-mortarboard-fill"></i>](https://scholar.google.com/)
-[<i class="bi bi-youtube"></i>](https://youtube.com/@TU-CANAL)
+[<i class="bi bi-youtube"></i>](https://youtube.com/@marshalldiazlondono)
 :::
 :::
 
@@ -44,7 +41,7 @@ Ingeniero y estudiante de posgrado enfocado en oceanografía física y modelaci�
 ### Educación
 * <i class="bi bi-mortarboard-fill"></i> **M. en C. en Oceanografía Costera**  
   *Universidad Autónoma de Baja California (en curso)*
-* <i class="bi bi-mortarboard-fill"></i> **Pregrado en Ingeniería**  
+* <i class="bi bi-mortarboard-fill"></i> **Ingeniero Oceanográfico**  
   *Universidad de Antioquia*
 :::
 :::
