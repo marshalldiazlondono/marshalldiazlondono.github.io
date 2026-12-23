@@ -1,0 +1,41 @@
+media:
+  input: images
+  output: /images
+
+content:
+  - name: posts
+    label: Notas y Tutoriales
+    type: collection
+    path: posts
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [ title, date, categories ]
+    fields:
+      - name: title
+        label: Título
+        type: string
+        required: true
+      - name: description
+        label: Descripción breve
+        type: string
+      - name: author
+        label: Autor
+        type: string
+        default: "Marshall D.L"
+      - name: date
+        label: Fecha
+        type: date
+      - name: categories
+        label: Categorías
+        type: string
+        list: true
+      - name: image
+        label: Imagen de portada
+        type: image
+      - name: toc
+        label: Mostrar índice lateral
+        type: boolean
+        default: true
+      - name: body
+        label: Contenido
+        type: rich-text

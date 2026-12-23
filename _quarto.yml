@@ -1,0 +1,27 @@
+project:
+  type: website
+  resources:
+    - "images/"
+
+execute:
+  freeze: auto
+
+website:
+  title: "Ing. Marshall Diaz Londoño"
+  navbar:
+    right:
+      - about.qmd
+      - icon: github
+        href: https://github.com/marshalldiazlondono/marshalldiazlondono.github.io
+      - icon: youtube
+        href: https://www.youtube.com/@MarshallDiazLondono
+
+format:
+  html:
+    theme:
+      light: cosmo
+      dark: darkly
+    code-copy: true
+    css: styles.css
+
+
