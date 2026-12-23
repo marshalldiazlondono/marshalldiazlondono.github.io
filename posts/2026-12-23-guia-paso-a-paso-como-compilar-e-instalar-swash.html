@@ -28,6 +28,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -417,7 +452,7 @@ window.Quarto = {
   <li><a href="#módulo-5-descarga-configuración-y-compilación-de-swash-mpi" id="toc-módulo-5-descarga-configuración-y-compilación-de-swash-mpi" class="nav-link" data-scroll-target="#módulo-5-descarga-configuración-y-compilación-de-swash-mpi">Módulo 5: Descarga, configuración y compilación de SWASH (MPI)</a>
   <ul class="collapse">
   <li><a href="#línea-5.1-clonar-el-repositorio-oficial-de-swash-desde-gitlab-de-tu-delft" id="toc-línea-5.1-clonar-el-repositorio-oficial-de-swash-desde-gitlab-de-tu-delft" class="nav-link" data-scroll-target="#línea-5.1-clonar-el-repositorio-oficial-de-swash-desde-gitlab-de-tu-delft">Línea 5.1 — Clonar el repositorio oficial de SWASH desde GitLab de TU Delft</a></li>
-  <li><a href="#línea-5.2-crear-una-carpeta-limpia-de-compilación-separada-out-of-source-build" id="toc-línea-5.2-crear-una-carpeta-limpia-de-compilación-separada-out-of-source-build" class="nav-link" data-scroll-target="#línea-5.2-crear-una-carpeta-limpia-de-compilación-separada-out-of-source-build">Línea 5.2 — Crear una carpeta limpia de compilación separada (*out-of-source build*)</a></li>
+  <li><a href="#línea-5.2-crear-una-carpeta-limpia-de-compilación-separada-out-of-source-build" id="toc-línea-5.2-crear-una-carpeta-limpia-de-compilación-separada-out-of-source-build" class="nav-link" data-scroll-target="#línea-5.2-crear-una-carpeta-limpia-de-compilación-separada-out-of-source-build">Línea 5.2 — Crear una carpeta limpia de compilación separada (<em>out-of-source build</em>)</a></li>
   <li><a href="#línea-5.3-configurar-el-proyecto-con-cmake-forzando-el-uso-exclusivo-del-entorno-swash" id="toc-línea-5.3-configurar-el-proyecto-con-cmake-forzando-el-uso-exclusivo-del-entorno-swash" class="nav-link" data-scroll-target="#línea-5.3-configurar-el-proyecto-con-cmake-forzando-el-uso-exclusivo-del-entorno-swash">Línea 5.3 — Configurar el proyecto con CMake forzando el uso exclusivo del entorno <code>swash</code></a></li>
   <li><a href="#línea-5.4-compilar-todo-el-código-fuente-de-swash-aprox.-1-a-2-minutos" id="toc-línea-5.4-compilar-todo-el-código-fuente-de-swash-aprox.-1-a-2-minutos" class="nav-link" data-scroll-target="#línea-5.4-compilar-todo-el-código-fuente-de-swash-aprox.-1-a-2-minutos">Línea 5.4 — Compilar todo el código fuente de SWASH (aprox. 1 a 2 minutos)</a></li>
   <li><a href="#línea-5.5-instalar-el-ejecutable-scripts-y-manuales-dentro-del-entorno-swash" id="toc-línea-5.5-instalar-el-ejecutable-scripts-y-manuales-dentro-del-entorno-swash" class="nav-link" data-scroll-target="#línea-5.5-instalar-el-ejecutable-scripts-y-manuales-dentro-del-entorno-swash">Línea 5.5 — Instalar el ejecutable, scripts y manuales dentro del entorno <code>swash</code></a></li>
@@ -459,220 +494,336 @@ window.Quarto = {
 
 
 
-<p>Compilación aislada con **Micromamba**, **GNU Fortran** y **MPICH** para arquitectura Intel/AMD (<code>x86_64</code>) — sin conflictos con Delft3D ni otros modelos hidrodinámicos.</p>
-<div class="line-block">Especificación Técnica | Configuración Validada en Esta Guía |</div>
-<p>|—|—|</p>
-<div class="line-block">**Modelo numérico** | SWASH (*Simulating WAves till SHore* — TU Delft), probado en versión 12.01 (modos 1D, 2D y 3D) |</div>
-<div class="line-block">**Sistema operativo y arquitectura** | Windows 10 / 11 con WSL2 (Ubuntu Linux) sobre procesador Intel o AMD de 64 bits (<code>x86_64</code>) |</div>
-<div class="line-block">**Aislamiento de librerías** | Micromamba (entorno exclusivo <code>~/micromamba/envs/swash</code> con <code>RPATH</code> incrustado y aislamiento automático de <code>LD_LIBRARY_PATH</code>) |</div>
-<div class="line-block">**Compilador y paralelismo** | GNU Fortran (<code>gfortran</code>) + MPICH (lanzador HYDRA) + CMake + Ninja |</div>
-<div class="line-block">**Postproceso y NetCDF** | Python 3.12 integrado en el entorno con SciPy, Xarray y NetCDF4 (conversión directa de <code>.mat</code> a <code>.nc</code>) |</div>
-<div class="line-block">**Público objetivo** | Estudiantes que inician en modelación numérica, docentes e investigadores con múltiples modelos instalados |</div>
-<p>&gt; **¿Cómo usar esta guía sin equivocarte?**</p>
-<p>&gt; 1. Cada comando de terminal está escrito en **una sola línea independiente**. Usa el botón de copiar en la esquina superior derecha de cada bloque y pégalo de una sola vez en Ubuntu (WSL).</p>
-<p>&gt; 2. Ejecuta una línea a la vez y compara tu pantalla con la **Salida esperada** antes de pasar a la siguiente.</p>
-<p>&gt; 3. Si tu computadora ya tiene instalado otro modelo (como Delft3D, SWAN o XBeach), esta guía **no** instalará compiladores ni librerías MPI en tu sistema global (<code>/usr/bin</code>) y protegerá tus variables existentes.</p>
+<p>Compilación aislada con <strong>Micromamba</strong>, <strong>GNU Fortran</strong> y <strong>MPICH</strong> para arquitectura Intel/AMD (<code>x86_64</code>) — sin conflictos con Delft3D ni otros modelos hidrodinámicos.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Especificación Técnica</th>
+<th>Configuración Validada en Esta Guía</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Modelo numérico</strong></td>
+<td>SWASH (<em>Simulating WAves till SHore</em> — TU Delft), probado en versión 12.01 (modos 1D, 2D y 3D)</td>
+</tr>
+<tr class="even">
+<td><strong>Sistema operativo y arquitectura</strong></td>
+<td>Windows 10 / 11 con WSL2 (Ubuntu Linux) sobre procesador Intel o AMD de 64 bits (<code>x86_64</code>)</td>
+</tr>
+<tr class="odd">
+<td><strong>Aislamiento de librerías</strong></td>
+<td>Micromamba (entorno exclusivo <code>~/micromamba/envs/swash</code> con <code>RPATH</code> incrustado y aislamiento automático de <code>LD_LIBRARY_PATH</code>)</td>
+</tr>
+<tr class="even">
+<td><strong>Compilador y paralelismo</strong></td>
+<td>GNU Fortran (<code>gfortran</code>) + MPICH (lanzador HYDRA) + CMake + Ninja</td>
+</tr>
+<tr class="odd">
+<td><strong>Postproceso y NetCDF</strong></td>
+<td>Python 3.12 integrado en el entorno con SciPy, Xarray y NetCDF4 (conversión directa de <code>.mat</code> a <code>.nc</code>)</td>
+</tr>
+<tr class="even">
+<td><strong>Público objetivo</strong></td>
+<td>Estudiantes que inician en modelación numérica, docentes e investigadores con múltiples modelos instalados</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>¿Cómo usar esta guía sin equivocarte?</strong> 1. Cada comando de terminal está escrito en <strong>una sola línea independiente</strong>. Usa el botón de copiar en la esquina superior derecha de cada bloque y pégalo de una sola vez en Ubuntu (WSL). 2. Ejecuta una línea a la vez y compara tu pantalla con la <strong>Salida esperada</strong> antes de pasar a la siguiente. 3. Si tu computadora ya tiene instalado otro modelo (como Delft3D, SWAN o XBeach), esta guía <strong>no</strong> instalará compiladores ni librerías MPI en tu sistema global (<code>/usr/bin</code>) y protegerá tus variables existentes.</p>
+</blockquote>
 <section id="mapa-de-ruta-de-la-guía-tiempo-estimado-20-a-30-minutos" class="level3">
 <h3 class="anchored" data-anchor-id="mapa-de-ruta-de-la-guía-tiempo-estimado-20-a-30-minutos">Mapa de ruta de la guía (tiempo estimado: 20 a 30 minutos)</h3>
-<div class="line-block">Módulo | Objetivo Principal | Tiempo |</div>
-<p>|—|—|—|</p>
-<div class="line-block">**Módulo 0** | Conceptos esenciales y glosario didáctico para principiantes | 5 min |</div>
-<div class="line-block">**Módulo 1** | Preparación de Windows y WSL2 (solo si partes desde cero) | 5 min |</div>
-<div class="line-block">**Módulo 2** | Auditoría inicial del equipo y verificación de arquitectura | 2 min |</div>
-<div class="line-block">**Módulo 3** | Instalación y configuración segura de Micromamba | 3 min |</div>
-<div class="line-block">**Módulo 4** | Creación del entorno aislado <code>swash</code> y protección de <code>LD_LIBRARY_PATH</code> | 4 min |</div>
-<div class="line-block">**Módulo 5** | Descarga, configuración (CMake) y compilación paralela de SWASH | 4 min |</div>
-<div class="line-block">**Módulo 6** | Caso de prueba 3D en paralelo (MPI) y conversión de salida a NetCDF | 4 min |</div>
-<div class="line-block">**Módulo 7** | Miniguía práctica para crear y ejecutar escenarios reales (1D, 2D y 3D) | Lectura |</div>
-<div class="line-block">**Módulos 8 y 9** | Catálogo de errores reales, escalabilidad a otros modelos y ficha rápida | Referencia |</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Módulo</th>
+<th>Objetivo Principal</th>
+<th>Tiempo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Módulo 0</strong></td>
+<td>Conceptos esenciales y glosario didáctico para principiantes</td>
+<td>5 min</td>
+</tr>
+<tr class="even">
+<td><strong>Módulo 1</strong></td>
+<td>Preparación de Windows y WSL2 (solo si partes desde cero)</td>
+<td>5 min</td>
+</tr>
+<tr class="odd">
+<td><strong>Módulo 2</strong></td>
+<td>Auditoría inicial del equipo y verificación de arquitectura</td>
+<td>2 min</td>
+</tr>
+<tr class="even">
+<td><strong>Módulo 3</strong></td>
+<td>Instalación y configuración segura de Micromamba</td>
+<td>3 min</td>
+</tr>
+<tr class="odd">
+<td><strong>Módulo 4</strong></td>
+<td>Creación del entorno aislado <code>swash</code> y protección de <code>LD_LIBRARY_PATH</code></td>
+<td>4 min</td>
+</tr>
+<tr class="even">
+<td><strong>Módulo 5</strong></td>
+<td>Descarga, configuración (CMake) y compilación paralela de SWASH</td>
+<td>4 min</td>
+</tr>
+<tr class="odd">
+<td><strong>Módulo 6</strong></td>
+<td>Caso de prueba 3D en paralelo (MPI) y conversión de salida a NetCDF</td>
+<td>4 min</td>
+</tr>
+<tr class="even">
+<td><strong>Módulo 7</strong></td>
+<td>Miniguía práctica para crear y ejecutar escenarios reales (1D, 2D y 3D)</td>
+<td>Lectura</td>
+</tr>
+<tr class="odd">
+<td><strong>Módulos 8 y 9</strong></td>
+<td>Catálogo de errores reales, escalabilidad a otros modelos y ficha rápida</td>
+<td>Referencia</td>
+</tr>
+</tbody>
+</table>
 <hr>
 </section>
 <section id="módulo-0-fundamentos-y-glosario-para-quienes-inician" class="level2">
 <h2 class="anchored" data-anchor-id="módulo-0-fundamentos-y-glosario-para-quienes-inician">Módulo 0: Fundamentos y glosario para quienes inician</h2>
-<p>**SWASH** (*Simulating WAves till SHore*) es un modelo numérico hidrodinámico de código abierto desarrollado por la Universidad Técnica de Delft (TU Delft). Resuelve las ecuaciones de aguas someras no hidrostáticas (derivadas de Navier-Stokes), lo que le permite simular con gran precisión la propagación del oleaje, la refracción, la difracción, la rotura, el remonte (*run-up*), la interacción con estructuras costeras o arrecifes, y las corrientes inducidas por el oleaje en 1D, 2D y 3D (multicapa).</p>
+<p><strong>SWASH</strong> (<em>Simulating WAves till SHore</em>) es un modelo numérico hidrodinámico de código abierto desarrollado por la Universidad Técnica de Delft (TU Delft). Resuelve las ecuaciones de aguas someras no hidrostáticas (derivadas de Navier-Stokes), lo que le permite simular con gran precisión la propagación del oleaje, la refracción, la difracción, la rotura, el remonte (<em>run-up</em>), la interacción con estructuras costeras o arrecifes, y las corrientes inducidas por el oleaje en 1D, 2D y 3D (multicapa).</p>
 <p>Para un estudiante que apenas comienza, instalar un modelo científico puede parecer intimidante porque no existe un botón clásico de <em>Siguiente &gt; Siguiente &gt; Finalizar</em>. En su lugar, descargamos el código fuente (texto en Fortran) y lo compilamos para que se adapte exactamente a nuestro procesador. La siguiente tabla resume cada componente para que sepas siempre qué estás haciendo y por qué:</p>
-<div class="line-block">Concepto / Herramienta | Explicación clara y rol dentro del proceso |</div>
-<p>|—|—|</p>
-<div class="line-block">**WSL2 (Windows Subsystem for Linux)** | Subsistema oficial de Microsoft que ejecuta un núcleo Linux real (Ubuntu) dentro de Windows. Permite usar herramientas científicas de Linux con rendimiento casi nativo sin particionar el disco. |</div>
-<div class="line-block">**Arquitectura Intel <code>x86_64</code>** | Familia de procesadores de 64 bits estándar en PCs y portátiles (tanto Intel Core como AMD Ryzen). En Linux se identifica con el código <code>x86_64</code>. |</div>
-<div class="line-block">**Compilador Fortran (<code>gfortran</code>)** | SWASH está programado en lenguaje Fortran. El compilador traduce cientos de archivos de código fuente (<code>.f90</code>) a un ejecutable binario (<code>swash.exe</code>) que el procesador entiende. |</div>
-<div class="line-block">**MPI y MPICH (HYDRA)** | <em>Message Passing Interface</em>. Permite dividir una malla de simulación en varios bloques y calcularlos simultáneamente en múltiples núcleos de la CPU. Usamos MPICH porque su lanzador (HYDRA) es sumamente estable en WSL2. |</div>
-<div class="line-block">**CMake y Ninja** | CMake analiza tu sistema y genera el plan de compilación; Ninja ejecuta ese plan compilando múltiples archivos en paralelo de forma veloz. |</div>
-<div class="line-block">**Micromamba** | Gestor ligero de entornos aislados. Crea una carpeta independiente (<code>~/micromamba/envs/swash</code>) con su propio Fortran, MPI, CMake y Python. Así, instalar SWASH jamás rompe Delft3D u otros programas. |</div>
-<div class="line-block">**<code>PATH</code>** | Lista de carpetas donde Linux busca los programas cuando escribes un comando. Al activar <code>swash</code>, su carpeta <code>bin/</code> pasa al primer lugar de la lista. |</div>
-<div class="line-block">**<code>LD_LIBRARY_PATH</code> y <code>RPATH</code>** | Mecanismos que indican dónde buscar librerías dinámicas (<code>.so</code>) al ejecutar un programa. Fijar <code>RPATH</code> al compilar y limpiar <code>LD_LIBRARY_PATH</code> al activar <code>swash</code> evita mezclas silenciosas entre librerías de distintos modelos. |</div>
-<div class="line-block">**Salidas <code>.mat</code> vs NetCDF (<code>.nc</code>)** | SWASH exporta matrices nativamente en formato MATLAB (<code>.mat</code>), ASCII y VTK, pero no compila soporte nativo para NetCDF. Por eso incluimos Python (SciPy + Xarray + NetCDF4) para convertir <code>.mat</code> a <code>.nc</code> automáticamente. |</div>
-<p>&gt; **Regla de oro de rendimiento en WSL2: ¿Dónde guardar tus proyectos?**</p>
-<p>&gt; En WSL2 existen dos mundos de archivos: el sistema nativo de Linux (tu carpeta personal <code>~</code>, equivalente a <code>/home/tu_usuario</code>) y los discos de Windows montados en <code>/mnt/c/</code>.</p>
-<p>&gt;</p>
-<p>&gt; Compila y ejecuta **siempre** tus simulaciones dentro del sistema de archivos de Linux (por ejemplo <code>~/src_modelos</code> y <code>~/simulaciones_swash</code>). Compilar o correr SWASH dentro de <code>/mnt/c/</code> puede ser entre 5 y 15 veces más lento debido a la traducción de permisos entre Windows y Linux.</p>
-<p>&gt;</p>
-<p>&gt; Cuando necesites ver o copiar tus resultados hacia Windows (para abrirlos en MATLAB, QGIS o Python en Windows), escribe <code>explorer.exe .</code> dentro de la carpeta en Ubuntu y se abrirá directamente en el Explorador de Windows.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Concepto / Herramienta</th>
+<th>Explicación clara y rol dentro del proceso</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>WSL2 (Windows Subsystem for Linux)</strong></td>
+<td>Subsistema oficial de Microsoft que ejecuta un núcleo Linux real (Ubuntu) dentro de Windows. Permite usar herramientas científicas de Linux con rendimiento casi nativo sin particionar el disco.</td>
+</tr>
+<tr class="even">
+<td><strong>Arquitectura Intel <code>x86_64</code></strong></td>
+<td>Familia de procesadores de 64 bits estándar en PCs y portátiles (tanto Intel Core como AMD Ryzen). En Linux se identifica con el código <code>x86_64</code>.</td>
+</tr>
+<tr class="odd">
+<td><strong>Compilador Fortran (<code>gfortran</code>)</strong></td>
+<td>SWASH está programado en lenguaje Fortran. El compilador traduce cientos de archivos de código fuente (<code>.f90</code>) a un ejecutable binario (<code>swash.exe</code>) que el procesador entiende.</td>
+</tr>
+<tr class="even">
+<td><strong>MPI y MPICH (HYDRA)</strong></td>
+<td><em>Message Passing Interface</em>. Permite dividir una malla de simulación en varios bloques y calcularlos simultáneamente en múltiples núcleos de la CPU. Usamos MPICH porque su lanzador (HYDRA) es sumamente estable en WSL2.</td>
+</tr>
+<tr class="odd">
+<td><strong>CMake y Ninja</strong></td>
+<td>CMake analiza tu sistema y genera el plan de compilación; Ninja ejecuta ese plan compilando múltiples archivos en paralelo de forma veloz.</td>
+</tr>
+<tr class="even">
+<td><strong>Micromamba</strong></td>
+<td>Gestor ligero de entornos aislados. Crea una carpeta independiente (<code>~/micromamba/envs/swash</code>) con su propio Fortran, MPI, CMake y Python. Así, instalar SWASH jamás rompe Delft3D u otros programas.</td>
+</tr>
+<tr class="odd">
+<td><strong><code>PATH</code></strong></td>
+<td>Lista de carpetas donde Linux busca los programas cuando escribes un comando. Al activar <code>swash</code>, su carpeta <code>bin/</code> pasa al primer lugar de la lista.</td>
+</tr>
+<tr class="even">
+<td><strong><code>LD_LIBRARY_PATH</code> y <code>RPATH</code></strong></td>
+<td>Mecanismos que indican dónde buscar librerías dinámicas (<code>.so</code>) al ejecutar un programa. Fijar <code>RPATH</code> al compilar y limpiar <code>LD_LIBRARY_PATH</code> al activar <code>swash</code> evita mezclas silenciosas entre librerías de distintos modelos.</td>
+</tr>
+<tr class="odd">
+<td><strong>Salidas <code>.mat</code> vs NetCDF (<code>.nc</code>)</strong></td>
+<td>SWASH exporta matrices nativamente en formato MATLAB (<code>.mat</code>), ASCII y VTK, pero no compila soporte nativo para NetCDF. Por eso incluimos Python (SciPy + Xarray + NetCDF4) para convertir <code>.mat</code> a <code>.nc</code> automáticamente.</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>Regla de oro de rendimiento en WSL2: ¿Dónde guardar tus proyectos?</strong> En WSL2 existen dos mundos de archivos: el sistema nativo de Linux (tu carpeta personal <code>~</code>, equivalente a <code>/home/tu_usuario</code>) y los discos de Windows montados en <code>/mnt/c/</code>.</p>
+<p>Compila y ejecuta <strong>siempre</strong> tus simulaciones dentro del sistema de archivos de Linux (por ejemplo <code>~/src_modelos</code> y <code>~/simulaciones_swash</code>). Compilar o correr SWASH dentro de <code>/mnt/c/</code> puede ser entre 5 y 15 veces más lento debido a la traducción de permisos entre Windows y Linux.</p>
+<p>Cuando necesites ver o copiar tus resultados hacia Windows (para abrirlos en MATLAB, QGIS o Python en Windows), escribe <code>explorer.exe .</code> dentro de la carpeta en Ubuntu y se abrirá directamente en el Explorador de Windows.</p>
+</blockquote>
 <hr>
 </section>
 <section id="módulo-1-preparación-de-windows-y-wsl2-solo-si-partes-desde-cero" class="level2">
 <h2 class="anchored" data-anchor-id="módulo-1-preparación-de-windows-y-wsl2-solo-si-partes-desde-cero">Módulo 1: Preparación de Windows y WSL2 (solo si partes desde cero)</h2>
-<p>Si ya tienes Ubuntu funcionando dentro de WSL2 en tu computadora (por ejemplo, si ya corres Delft3D en WSL), puedes saltar directamente al **Módulo 2**. Si estás instalando en una computadora nueva o empiezas desde cero, ejecuta estos pasos en **Windows PowerShell como Administrador** (clic derecho en el menú Inicio → <em>Terminal (Administrador)</em> o <em>Windows PowerShell (Administrador)</em>).</p>
+<p>Si ya tienes Ubuntu funcionando dentro de WSL2 en tu computadora (por ejemplo, si ya corres Delft3D en WSL), puedes saltar directamente al <strong>Módulo 2</strong>. Si estás instalando en una computadora nueva o empiezas desde cero, ejecuta estos pasos en <strong>Windows PowerShell como Administrador</strong> (clic derecho en el menú Inicio → <em>Terminal (Administrador)</em> o <em>Windows PowerShell (Administrador)</em>).</p>
 <section id="línea-1.1-instalar-wsl2-junto-con-ubuntu-linux-en-powershell-como-administrador" class="level3">
 <h3 class="anchored" data-anchor-id="línea-1.1-instalar-wsl2-junto-con-ubuntu-linux-en-powershell-como-administrador">Línea 1.1 — Instalar WSL2 junto con Ubuntu Linux (en PowerShell como Administrador)</h3>
-<p>```powershell</p>
-<p>wsl –install -d Ubuntu</p>
-<p>```</p>
-<p>* **¿Qué hace exactamente esta línea?**</p>
-<p>* <code>wsl --install</code>: Activa automáticamente las características de virtualización de Windows (Plataforma de Máquina Virtual y Subsistema de Windows para Linux) e instala el núcleo WSL2.</p>
-<p>* <code>-d Ubuntu</code>: Descarga e instala la distribución oficial de Ubuntu LTS. Al finalizar, Windows te pedirá reiniciar la computadora.</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>Installing: Windows Subsystem for Linux</p>
-<p>Installing: Ubuntu</p>
-<p>The requested operation is successful. Changes will not be effective until the system is rebooted.</p>
-<p>```</p>
-<p>Tras reiniciar, se abrirá una ventana negra de Ubuntu pidiéndote crear un nombre de usuario (en minúsculas y sin espacios, por ejemplo <code>estudiante</code>) y una contraseña. **Nota para principiantes:** en Linux, cuando escribes la contraseña no aparecen asteriscos ni puntos en pantalla por seguridad; escríbela normalmente y presiona Enter.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>wsl <span class="op">--</span>install <span class="op">-</span>d Ubuntu</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace exactamente esta línea?</strong>
+<ul>
+<li><code>wsl --install</code>: Activa automáticamente las características de virtualización de Windows (Plataforma de Máquina Virtual y Subsistema de Windows para Linux) e instala el núcleo WSL2.</li>
+<li><code>-d Ubuntu</code>: Descarga e instala la distribución oficial de Ubuntu LTS. Al finalizar, Windows te pedirá reiniciar la computadora.</li>
+</ul></li>
+</ul>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code>Installing: Windows Subsystem for Linux
+Installing: Ubuntu
+The requested operation is successful. Changes will not be effective until the system is rebooted.</code></pre>
+<p>Tras reiniciar, se abrirá una ventana negra de Ubuntu pidiéndote crear un nombre de usuario (en minúsculas y sin espacios, por ejemplo <code>estudiante</code>) y una contraseña. <strong>Nota para principiantes:</strong> en Linux, cuando escribes la contraseña no aparecen asteriscos ni puntos en pantalla por seguridad; escríbela normalmente y presiona Enter.</p>
 </section>
 <section id="línea-1.2-verificar-que-ubuntu-esté-corriendo-en-wsl-versión-2-en-powershell" class="level3">
 <h3 class="anchored" data-anchor-id="línea-1.2-verificar-que-ubuntu-esté-corriendo-en-wsl-versión-2-en-powershell">Línea 1.2 — Verificar que Ubuntu esté corriendo en WSL versión 2 (en PowerShell)</h3>
-<p>```powershell</p>
-<p>wsl –list –verbose</p>
-<p>```</p>
-<p>* **¿Qué hace exactamente esta línea?**</p>
-<p>* <code>--list --verbose</code>: Muestra todas las distribuciones Linux instaladas, su estado actual y la versión de arquitectura WSL (debe decir <code>2</code> en la columna <code>VERSION</code>).</p>
-<p>* **Por qué importa:** WSL1 emula llamadas del sistema y falla con varios compiladores y procesos MPI; WSL2 ejecuta un kernel Linux real y estable.</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>NAME STATE VERSION</p>
-<p>* Ubuntu Running 2</p>
-<p>```</p>
-<p>* **Si no coincide:** Si en <code>VERSION</code> aparece <code>1</code>, conviértelo a versión 2 ejecutando en PowerShell: <code>wsl --set-version Ubuntu 2</code></p>
-<p>&gt; **Truco esencial para pegar comandos en la terminal de Ubuntu (WSL):**</p>
-<p>&gt; En la terminal de Linux, <code>Ctrl + C</code> cancela un programa en ejecución en lugar de copiar. Para pegar comandos copiados desde esta página hacia Ubuntu, haz **clic derecho** dentro de la ventana de Ubuntu o presiona <code>Ctrl + Shift + V</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>wsl <span class="op">--</span>list <span class="op">--</span>verbose</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace exactamente esta línea?</strong>
+<ul>
+<li><code>--list --verbose</code>: Muestra todas las distribuciones Linux instaladas, su estado actual y la versión de arquitectura WSL (debe decir <code>2</code> en la columna <code>VERSION</code>).</li>
+<li><strong>Por qué importa:</strong> WSL1 emula llamadas del sistema y falla con varios compiladores y procesos MPI; WSL2 ejecuta un kernel Linux real y estable.</li>
+</ul></li>
+</ul>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code>  NAME      STATE           VERSION
+* Ubuntu    Running         2</code></pre>
+<ul>
+<li><strong>Si no coincide:</strong> Si en <code>VERSION</code> aparece <code>1</code>, conviértelo a versión 2 ejecutando en PowerShell: <code>wsl --set-version Ubuntu 2</code></li>
+</ul>
+<blockquote class="blockquote">
+<p><strong>Truco esencial para pegar comandos en la terminal de Ubuntu (WSL):</strong> En la terminal de Linux, <code>Ctrl + C</code> cancela un programa en ejecución en lugar de copiar. Para pegar comandos copiados desde esta página hacia Ubuntu, haz <strong>clic derecho</strong> dentro de la ventana de Ubuntu o presiona <code>Ctrl + Shift + V</code>.</p>
+</blockquote>
 <hr>
 </section>
 </section>
 <section id="módulo-2-auditoría-inicial-del-sistema-sin-modificar-nada" class="level2">
 <h2 class="anchored" data-anchor-id="módulo-2-auditoría-inicial-del-sistema-sin-modificar-nada">Módulo 2: Auditoría inicial del sistema (sin modificar nada)</h2>
-<p>A partir de este módulo, **todos los comandos se ejecutan dentro de tu terminal de Ubuntu (WSL)**. Antes de instalar cualquier programa, haremos una inspección de solo lectura para verificar la arquitectura, comprobar herramientas básicas y detectar si existen librerías previas (como Delft3D o NetCDF) que debamos proteger.</p>
+<p>A partir de este módulo, <strong>todos los comandos se ejecutan dentro de tu terminal de Ubuntu (WSL)</strong>. Antes de instalar cualquier programa, haremos una inspección de solo lectura para verificar la arquitectura, comprobar herramientas básicas y detectar si existen librerías previas (como Delft3D o NetCDF) que debamos proteger.</p>
 <section id="línea-2.1-confirmar-arquitectura-de-64-bits-intelamd" class="level3">
 <h3 class="anchored" data-anchor-id="línea-2.1-confirmar-arquitectura-de-64-bits-intelamd">Línea 2.1 — Confirmar arquitectura de 64 bits (Intel/AMD)</h3>
-<p>```bash</p>
-<p>uname -m</p>
-<p>```</p>
-<p>* **¿Qué hace?** <code>uname</code> muestra información del sistema y del núcleo Linux; <code>-m</code> imprime únicamente la arquitectura de hardware (*machine*).</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>x86_64</p>
-<p>```</p>
-<p>* **Si no coincide:** Si devuelve <code>aarch64</code> o <code>arm64</code>, tu equipo tiene procesador ARM (por ejemplo Snapdragon) y los paquetes de esta guía no son para Intel <code>x86_64</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">uname</span> <span class="at">-m</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> <code>uname</code> muestra información del sistema y del núcleo Linux; <code>-m</code> imprime únicamente la arquitectura de hardware (<em>machine</em>).</li>
+</ul>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code>x86_64</code></pre>
+<ul>
+<li><strong>Si no coincide:</strong> Si devuelve <code>aarch64</code> o <code>arm64</code>, tu equipo tiene procesador ARM (por ejemplo Snapdragon) y los paquetes de esta guía no son para Intel <code>x86_64</code>.</li>
+</ul>
 </section>
 <section id="línea-2.2-verificar-utilidades-básicas-de-descarga-y-compresión" class="level3">
 <h3 class="anchored" data-anchor-id="línea-2.2-verificar-utilidades-básicas-de-descarga-y-compresión">Línea 2.2 — Verificar utilidades básicas de descarga y compresión</h3>
-<p>```bash</p>
-<p>for c in curl tar bzip2; do command -v “$c” || echo “FALTA: $c”; done</p>
-<p>```</p>
-<p>* **¿Qué hace?** Recorre los tres programas mínimos que necesita el instalador de Micromamba (<code>curl</code> descarga archivos; <code>tar</code> y <code>bzip2</code> descomprimen paquetes). <code>command -v</code> busca la ruta del programa; si no existe, el operador <code>||</code> imprime <code>FALTA: ...</code>.</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>/usr/bin/curl</p>
-<p>/usr/bin/tar</p>
-<p>/usr/bin/bzip2</p>
-<p>```</p>
-<p>* **Si no coincide:** Si alguno aparece como <code>FALTA</code>, instálalo ejecutando: <code>sudo apt update &amp;&amp; sudo apt install -y curl tar bzip2</code></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c <span class="kw">in</span> curl tar bzip2<span class="kw">;</span> <span class="cf">do</span> <span class="bu">command</span> <span class="at">-v</span> <span class="st">"</span><span class="va">$c</span><span class="st">"</span> <span class="kw">||</span> <span class="bu">echo</span> <span class="st">"FALTA: </span><span class="va">$c</span><span class="st">"</span><span class="kw">;</span> <span class="cf">done</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> Recorre los tres programas mínimos que necesita el instalador de Micromamba (<code>curl</code> descarga archivos; <code>tar</code> y <code>bzip2</code> descomprimen paquetes). <code>command -v</code> busca la ruta del programa; si no existe, el operador <code>||</code> imprime <code>FALTA: ...</code>.</li>
+</ul>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code>/usr/bin/curl
+/usr/bin/tar
+/usr/bin/bzip2</code></pre>
+<ul>
+<li><strong>Si no coincide:</strong> Si alguno aparece como <code>FALTA</code>, instálalo ejecutando: <code>sudo apt update &amp;&amp; sudo apt install -y curl tar bzip2</code></li>
+</ul>
 </section>
 <section id="línea-2.3-detectar-rutas-globales-en-ld_library_path-o-en-.bashrc" class="level3">
 <h3 class="anchored" data-anchor-id="línea-2.3-detectar-rutas-globales-en-ld_library_path-o-en-.bashrc">Línea 2.3 — Detectar rutas globales en <code>LD_LIBRARY_PATH</code> o en <code>~/.bashrc</code></h3>
-<p>```bash</p>
-<p>echo “LD_LIBRARY_PATH=${LD_LIBRARY_PATH:-&lt;vacio&gt;}” &amp;&amp; grep -iE “LD_LIBRARY_PATH|MPI|delft|conda|mamba” ~/.bashrc || echo “Sin variables previas”</p>
-<p>```</p>
-<p>* **¿Qué hace?** Imprime el valor actual de <code>LD_LIBRARY_PATH</code> (o <code>&lt;vacio&gt;</code> si no está definida) y busca en <code>~/.bashrc</code> si algún modelo previo (como Delft3D o NetCDF) exportó rutas globales de librerías.</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>LD_LIBRARY_PATH=&lt;vacio&gt;</p>
-<p>Sin variables previas</p>
-<p>```</p>
-<p><em>(O bien, si ya tienes Delft3D instalado, algo como</em> <code>LD_LIBRARY_PATH=/usr/local/lib:</code> <em>y líneas</em> <code>export LD_LIBRARY_PATH=...</code><em>).</em></p>
-<p>* **Si no coincide:** No borres nada de <code>~/.bashrc</code> aunque aparezcan rutas de Delft3D. En el Módulo 4 crearemos un script automático que neutraliza esa variable únicamente mientras usas SWASH y la restaura al salir.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">"LD_LIBRARY_PATH=</span><span class="va">${LD_LIBRARY_PATH</span><span class="op">:-</span>&lt;vacio&gt;<span class="va">}</span><span class="st">"</span> <span class="kw">&amp;&amp;</span> <span class="fu">grep</span> <span class="at">-iE</span> <span class="st">"LD_LIBRARY_PATH|MPI|delft|conda|mamba"</span> ~/.bashrc <span class="kw">||</span> <span class="bu">echo</span> <span class="st">"Sin variables previas"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> Imprime el valor actual de <code>LD_LIBRARY_PATH</code> (o <code>&lt;vacio&gt;</code> si no está definida) y busca en <code>~/.bashrc</code> si algún modelo previo (como Delft3D o NetCDF) exportó rutas globales de librerías.</li>
+</ul>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code>LD_LIBRARY_PATH=&lt;vacio&gt;
+Sin variables previas</code></pre>
+<p><em>(O bien, si ya tienes Delft3D instalado, algo como <code>LD_LIBRARY_PATH=/usr/local/lib:</code> y líneas <code>export LD_LIBRARY_PATH=...</code>).</em></p>
+<ul>
+<li><strong>Si no coincide:</strong> No borres nada de <code>~/.bashrc</code> aunque aparezcan rutas de Delft3D. En el Módulo 4 crearemos un script automático que neutraliza esa variable únicamente mientras usas SWASH y la restaura al salir.</li>
+</ul>
 </section>
 <section id="línea-2.4-consultar-cuántos-núcleos-físicos-tiene-tu-procesador-intel-dentro-de-wsl2" class="level3">
 <h3 class="anchored" data-anchor-id="línea-2.4-consultar-cuántos-núcleos-físicos-tiene-tu-procesador-intel-dentro-de-wsl2">Línea 2.4 — Consultar cuántos núcleos físicos tiene tu procesador Intel dentro de WSL2</h3>
-<p>```bash</p>
-<p>lscpu | grep -E “Model name|Core\(s\)|Socket\(s\)|CPU\(s\):”</p>
-<p>```</p>
-<p>* **¿Qué hace?** <code>lscpu</code> lista las características del procesador y <code>| grep -E</code> filtra el modelo, los núcleos físicos por zócalo y el total de hilos lógicos.</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>CPU(s): 16</p>
-<p>Core(s) per socket: 8</p>
-<p>Socket(s): 1</p>
-<p>Model name: Intel(R) Core(TM) i7-…</p>
-<p>```</p>
-<p>* **Nota:** Anota el número de <code>Core(s) per socket</code> (núcleos físicos). Ese valor será el máximo recomendable de procesos (<code>-np</code>) al correr simulaciones grandes en paralelo.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">lscpu</span> <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">"Model name|Core\(s\)|Socket\(s\)|CPU\(s\):"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> <code>lscpu</code> lista las características del procesador y <code>| grep -E</code> filtra el modelo, los núcleos físicos por zócalo y el total de hilos lógicos.</li>
+</ul>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code>CPU(s):                          16
+Core(s) per socket:              8
+Socket(s):                       1
+Model name:                      Intel(R) Core(TM) i7-...</code></pre>
+<ul>
+<li><strong>Nota:</strong> Anota el número de <code>Core(s) per socket</code> (núcleos físicos). Ese valor será el máximo recomendable de procesos (<code>-np</code>) al correr simulaciones grandes en paralelo.</li>
+</ul>
 <hr>
 </section>
 </section>
 <section id="módulo-3-instalación-y-configuración-segura-de-micromamba" class="level2">
 <h2 class="anchored" data-anchor-id="módulo-3-instalación-y-configuración-segura-de-micromamba">Módulo 3: Instalación y configuración segura de Micromamba</h2>
-<p>En lugar de usar <code>sudo apt install</code> (que instala librerías globales y puede chocar con Delft3D o traer versiones obsoletas), instalaremos **Micromamba** en tu propia carpeta de usuario. Es un único binario liviano y rapidísimo compatible con los repositorios científicos de <code>conda-forge</code>.</p>
+<p>En lugar de usar <code>sudo apt install</code> (que instala librerías globales y puede chocar con Delft3D o traer versiones obsoletas), instalaremos <strong>Micromamba</strong> en tu propia carpeta de usuario. Es un único binario liviano y rapidísimo compatible con los repositorios científicos de <code>conda-forge</code>.</p>
 <section id="línea-3.1-descargar-e-instalar-micromamba-en-tu-carpeta-personal-sin-sudo" class="level3">
 <h3 class="anchored" data-anchor-id="línea-3.1-descargar-e-instalar-micromamba-en-tu-carpeta-personal-sin-sudo">Línea 3.1 — Descargar e instalar Micromamba en tu carpeta personal (sin <code>sudo</code>)</h3>
-<p>```bash</p>
-<p>“${SHELL}” &lt;(curl -L <a href="http://micro.mamba.pm/install.sh">micro.mamba.pm/install.sh</a>)</p>
-<p>```</p>
-<p>* **¿Qué hace?** Descarga el script instalador oficial (<code>curl -L</code>) y lo ejecuta en tu intérprete actual (<code>bash</code>).</p>
-<p>* **Preguntas interactivas durante la instalación:** Te hará 4 preguntas rápidas; responde exactamente así:</p>
-<p>1. <code>Micromamba binary folder? [~/.local/bin]</code> → presiona **Enter**</p>
-<p>2. <code>Init shell (bash)? [Y/n]</code> → escribe **<code>Y</code>** y **Enter**</p>
-<p>3. <code>Configure conda-forge? [Y/n]</code> → escribe **<code>Y</code>** y **Enter**</p>
-<p>4. <code>Prefix location? [~/micromamba]</code> → presiona **Enter**</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>Running <code>shell init</code>, which:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="st">"</span><span class="va">${SHELL}</span><span class="st">"</span> <span class="op">&lt;(</span><span class="ex">curl</span> <span class="at">-L</span> micro.mamba.pm/install.sh<span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li><p>modifies RC file: “/home/&lt;tu_usuario&gt;/.bashrc”</p></li>
-<li><p>generates config for root prefix: “/home/&lt;tu_usuario&gt;/micromamba”</p></li>
-<li><p>sets mamba executable to: “/home/&lt;tu_usuario&gt;/.local/bin/micromamba”</p></li>
+<li><strong>¿Qué hace?</strong> Descarga el script instalador oficial (<code>curl -L</code>) y lo ejecuta en tu intérprete actual (<code>bash</code>).</li>
+<li><strong>Preguntas interactivas durante la instalación:</strong> Te hará 4 preguntas rápidas; responde exactamente así:
+<ol type="1">
+<li><code>Micromamba binary folder? [~/.local/bin]</code> → presiona <strong>Enter</strong></li>
+<li><code>Init shell (bash)? [Y/n]</code> → escribe <strong><code>Y</code></strong> y <strong>Enter</strong></li>
+<li><code>Configure conda-forge? [Y/n]</code> → escribe <strong><code>Y</code></strong> y <strong>Enter</strong></li>
+<li><code>Prefix location? [~/micromamba]</code> → presiona <strong>Enter</strong></li>
+</ol></li>
 </ul>
-<p>Please restart your shell to activate micromamba or run: source ~/.bashrc</p>
-<p>```</p>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code>Running `shell init`, which:
+ - modifies RC file: "/home/&lt;tu_usuario&gt;/.bashrc"
+ - generates config for root prefix: "/home/&lt;tu_usuario&gt;/micromamba"
+ - sets mamba executable to: "/home/&lt;tu_usuario&gt;/.local/bin/micromamba"
+Please restart your shell to activate micromamba or run: source ~/.bashrc</code></pre>
 </section>
 <section id="línea-3.2-recargar-la-configuración-de-la-terminal" class="level3">
 <h3 class="anchored" data-anchor-id="línea-3.2-recargar-la-configuración-de-la-terminal">Línea 3.2 — Recargar la configuración de la terminal</h3>
-<p>```bash</p>
-<p>source ~/.bashrc</p>
-<p>```</p>
-<p>* **¿Qué hace?** Vuelve a leer <code>~/.bashrc</code> para habilitar el comando <code>micromamba</code> sin cerrar la ventana de Ubuntu. <em>(No imprime texto si todo sale bien).</em></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="bu">source</span> ~/.bashrc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> Vuelve a leer <code>~/.bashrc</code> para habilitar el comando <code>micromamba</code> sin cerrar la ventana de Ubuntu. <em>(No imprime texto si todo sale bien).</em></li>
+</ul>
 </section>
 <section id="línea-3.3-fijar-configuración-global-segura-en-.mambarc" class="level3">
 <h3 class="anchored" data-anchor-id="línea-3.3-fijar-configuración-global-segura-en-.mambarc">Línea 3.3 — Fijar configuración global segura en <code>~/.mambarc</code></h3>
-<p>```bash</p>
-<p>printf “channels:\n - conda-forge\nchannel_priority: strict\nauto_activate_base: false\n” &gt; ~/.mambarc</p>
-<p>```</p>
-<p>* **¿Qué hace?** Crea <code>~/.mambarc</code> con tres reglas esenciales:</p>
-<p>* <code>channels: conda-forge</code>: Usa siempre el repositorio científico comunitario más actualizado y homogéneo.</p>
-<p>* <code>channel_priority: strict</code>: Impide mezclar paquetes compilados de forma incompatible entre canales.</p>
-<p>* <code>auto_activate_base: false</code>: Garantiza que, al abrir cualquier terminal nueva, Micromamba no tome el control automáticamente, dejando intacto tu sistema base (por ejemplo Delft3D).</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">"channels:\n  - conda-forge\nchannel_priority: strict\nauto_activate_base: false\n"</span> <span class="op">&gt;</span> ~/.mambarc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> Crea <code>~/.mambarc</code> con tres reglas esenciales:
+<ul>
+<li><code>channels: conda-forge</code>: Usa siempre el repositorio científico comunitario más actualizado y homogéneo.</li>
+<li><code>channel_priority: strict</code>: Impide mezclar paquetes compilados de forma incompatible entre canales.</li>
+<li><code>auto_activate_base: false</code>: Garantiza que, al abrir cualquier terminal nueva, Micromamba no tome el control automáticamente, dejando intacto tu sistema base (por ejemplo Delft3D).</li>
+</ul></li>
+</ul>
 </section>
 <section id="línea-3.4-crear-una-carpeta-ordenada-para-el-código-fuente-de-tus-modelos" class="level3">
 <h3 class="anchored" data-anchor-id="línea-3.4-crear-una-carpeta-ordenada-para-el-código-fuente-de-tus-modelos">Línea 3.4 — Crear una carpeta ordenada para el código fuente de tus modelos</h3>
-<p>```bash</p>
-<p>mkdir -p ~/src_modelos</p>
-<p>```</p>
-<p>* **¿Qué hace?** Crea <code>~/src_modelos</code> (<code>-p</code> evita errores si ya existe). Separar el código fuente de los binarios mantiene tu entorno ordenado si luego compilas SWAN, XBeach u otros modelos.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/src_modelos</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> Crea <code>~/src_modelos</code> (<code>-p</code> evita errores si ya existe). Separar el código fuente de los binarios mantiene tu entorno ordenado si luego compilas SWAN, XBeach u otros modelos.</li>
+</ul>
 </section>
 <section id="línea-3.5-verificación-del-módulo-3" class="level3">
 <h3 class="anchored" data-anchor-id="línea-3.5-verificación-del-módulo-3">Línea 3.5 — Verificación del Módulo 3</h3>
-<p>```bash</p>
-<p>micromamba –version &amp;&amp; micromamba config list</p>
-<p>```</p>
-<p>* **¿Qué hace?** Confirma que el binario funciona y que las tres reglas de <code>~/.mambarc</code> se cargaron correctamente.</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>2.x.x</p>
-<p>channels:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">micromamba</span> <span class="at">--version</span> <span class="kw">&amp;&amp;</span> <span class="ex">micromamba</span> config list</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li>conda-forge</li>
+<li><strong>¿Qué hace?</strong> Confirma que el binario funciona y que las tres reglas de <code>~/.mambarc</code> se cargaron correctamente.</li>
 </ul>
-<p>channel_priority: strict</p>
-<p>auto_activate_base: false</p>
-<p>```</p>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code>2.x.x
+channels:
+  - conda-forge
+channel_priority: strict
+auto_activate_base: false</code></pre>
 <hr>
 </section>
 </section>
@@ -681,73 +832,69 @@ window.Quarto = {
 <p>Aquí construimos la “caja fuerte” exclusiva de SWASH en <code>~/micromamba/envs/swash</code>. Todo lo que SWASH necesita para compilarse, correr en paralelo y exportar a NetCDF vivirá exclusivamente dentro de esta carpeta.</p>
 <section id="línea-4.1-crear-el-entorno-swash-con-fortran-mpich-cmake-ninja-y-pythonnetcdf" class="level3">
 <h3 class="anchored" data-anchor-id="línea-4.1-crear-el-entorno-swash-con-fortran-mpich-cmake-ninja-y-pythonnetcdf">Línea 4.1 — Crear el entorno <code>swash</code> con Fortran, MPICH, CMake, Ninja y Python/NetCDF</h3>
-<p>```bash</p>
-<p>micromamba create -n swash python=3.12 fortran-compiler c-compiler gfortran mpich cmake ninja make git perl scipy xarray netcdf4 -y</p>
-<p>```</p>
-<p>* **¿Qué hace exactamente esta línea?**</p>
-<p>* <code>-n swash</code>: Asigna el nombre <code>swash</code> al nuevo entorno (<code>~/micromamba/envs/swash</code>).</p>
-<p><code>fortran-compiler c-compiler gfortran</code><em>: Instala GNU Fortran moderno y las herramientas de enlace (</em>linker*) para <code>x86_64</code>.</p>
-<p><code>mpich</code><em>: Instala MPICH con el lanzador HYDRA.</em> *Decisión crítica:** OpenMPI 5 de <code>conda-forge</code> suele fallar en WSL2 con el error <code>PML add procs failed</code> al intentar usar redes UCX de clúster; MPICH funciona a la primera en WSL2.</p>
-<p>* <code>cmake ninja make git perl</code>: Herramientas requeridas por el sistema de compilación oficial de SWASH (Perl preprocesa directivas del código fuente; CMake y Ninja compilan el ejecutable).</p>
-<p>* <code>python=3.12 scipy xarray netcdf4</code>: Entorno de Python estable (sin advertencias experimentales de GIL de versiones 3.15+) para convertir salidas <code>.mat</code> a NetCDF (<code>.nc</code>).</p>
-<p>* <code>-y</code>: Confirma automáticamente la descarga e instalación (tarda de 2 a 4 minutos según tu conexión).</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>…</p>
-<p>Transaction finished</p>
-<p>To activate this environment, use:</p>
-<pre><code>micromamba activate swash</code></pre>
-<p>```</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">micromamba</span> create <span class="at">-n</span> swash python=3.12 fortran-compiler c-compiler gfortran mpich cmake ninja make git perl scipy xarray netcdf4 <span class="at">-y</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace exactamente esta línea?</strong>
+<ul>
+<li><code>-n swash</code>: Asigna el nombre <code>swash</code> al nuevo entorno (<code>~/micromamba/envs/swash</code>).</li>
+<li><code>fortran-compiler c-compiler gfortran</code>: Instala GNU Fortran moderno y las herramientas de enlace (<em>linker</em>) para <code>x86_64</code>.</li>
+<li><code>mpich</code>: Instala MPICH con el lanzador HYDRA. <strong>Decisión crítica:</strong> OpenMPI 5 de <code>conda-forge</code> suele fallar en WSL2 con el error <code>PML add procs failed</code> al intentar usar redes UCX de clúster; MPICH funciona a la primera en WSL2.</li>
+<li><code>cmake ninja make git perl</code>: Herramientas requeridas por el sistema de compilación oficial de SWASH (Perl preprocesa directivas del código fuente; CMake y Ninja compilan el ejecutable).</li>
+<li><code>python=3.12 scipy xarray netcdf4</code>: Entorno de Python estable (sin advertencias experimentales de GIL de versiones 3.15+) para convertir salidas <code>.mat</code> a NetCDF (<code>.nc</code>).</li>
+<li><code>-y</code>: Confirma automáticamente la descarga e instalación (tarda de 2 a 4 minutos según tu conexión).</li>
+</ul></li>
+</ul>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code>...
+Transaction finished
+To activate this environment, use:
+    micromamba activate swash</code></pre>
 </section>
 <section id="línea-4.2-crear-las-carpetas-de-scripts-automáticos-de-entrada-y-salida-del-entorno" class="level3">
 <h3 class="anchored" data-anchor-id="línea-4.2-crear-las-carpetas-de-scripts-automáticos-de-entrada-y-salida-del-entorno">Línea 4.2 — Crear las carpetas de scripts automáticos de entrada y salida del entorno</h3>
-<p>```bash</p>
-<p>mkdir -p “<span class="math inline">\(MAMBA\_ROOT\_PREFIX/envs/swash/etc/conda/activate.d" "\)</span>MAMBA_ROOT_PREFIX/envs/swash/etc/conda/deactivate.d”</p>
-<p>```</p>
-<p>* **¿Qué hace?** Crea las subcarpetas <code>activate.d</code> y <code>deactivate.d</code> dentro del entorno <code>swash</code>. Todo archivo <code>.sh</code> colocado ahí se ejecuta automáticamente al entrar o salir del entorno.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">"</span><span class="va">$MAMBA_ROOT_PREFIX</span><span class="st">/envs/swash/etc/conda/activate.d"</span> <span class="st">"</span><span class="va">$MAMBA_ROOT_PREFIX</span><span class="st">/envs/swash/etc/conda/deactivate.d"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> Crea las subcarpetas <code>activate.d</code> y <code>deactivate.d</code> dentro del entorno <code>swash</code>. Todo archivo <code>.sh</code> colocado ahí se ejecuta automáticamente al entrar o salir del entorno.</li>
+</ul>
 </section>
 <section id="línea-4.3-script-que-limpia-temporalmente-ld_library_path-al-activar-swash" class="level3">
 <h3 class="anchored" data-anchor-id="línea-4.3-script-que-limpia-temporalmente-ld_library_path-al-activar-swash">Línea 4.3 — Script que limpia temporalmente <code>LD_LIBRARY_PATH</code> al activar <code>swash</code></h3>
-<p>```bash</p>
-<p>printf ’export <em>OLD</em>LD_LIBRARY_PATH=“<span class="math inline">\(LD\_LIBRARY\_PATH"\\nunset LD\_LIBRARY\_PATH\\n' &amp;gt; "\)</span>MAMBA_ROOT_PREFIX/envs/swash/etc/conda/activate.d/isolate_<a href="http://ld.sh">ld.sh</a>”</p>
-<p>```</p>
-<p>* **¿Qué hace?** Guarda una copia de seguridad de tu <code>LD_LIBRARY_PATH</code> original (por ejemplo rutas de Delft3D/NetCDF) en <code>_OLD_LD_LIBRARY_PATH</code> y vacía <code>LD_LIBRARY_PATH</code> mientras trabajas dentro de <code>swash</code>, impidiendo que el compilador o el ejecutable absorban librerías externas del sistema.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'export _OLD_LD_LIBRARY_PATH="$LD_LIBRARY_PATH"\nunset LD_LIBRARY_PATH\n'</span> <span class="op">&gt;</span> <span class="st">"</span><span class="va">$MAMBA_ROOT_PREFIX</span><span class="st">/envs/swash/etc/conda/activate.d/isolate_ld.sh"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> Guarda una copia de seguridad de tu <code>LD_LIBRARY_PATH</code> original (por ejemplo rutas de Delft3D/NetCDF) en <code>_OLD_LD_LIBRARY_PATH</code> y vacía <code>LD_LIBRARY_PATH</code> mientras trabajas dentro de <code>swash</code>, impidiendo que el compilador o el ejecutable absorban librerías externas del sistema.</li>
+</ul>
 </section>
 <section id="línea-4.4-script-que-restaura-ld_library_path-al-salir-de-swash" class="level3">
 <h3 class="anchored" data-anchor-id="línea-4.4-script-que-restaura-ld_library_path-al-salir-de-swash">Línea 4.4 — Script que restaura <code>LD_LIBRARY_PATH</code> al salir de <code>swash</code></h3>
-<p>```bash</p>
-<p>printf ‘if [ -n “<span class="math inline">\(\_OLD\_LD\_LIBRARY\_PATH" \]; then export LD\_LIBRARY\_PATH="\)</span>_OLD_LD_LIBRARY_PATH”; fi\nunset <em>OLD</em>LD_LIBRARY_PATH\n’ &gt; “$MAMBA_ROOT_PREFIX/envs/swash/etc/conda/deactivate.d/restore_<a href="http://ld.sh">ld.sh</a>”</p>
-<p>```</p>
-<p>* **¿Qué hace?** Restaura exactamente tu <code>LD_LIBRARY_PATH</code> original al desactivar el entorno y limpia la variable temporal. Así puedes alternar entre SWASH y Delft3D en la misma terminal cuantas veces quieras sin reiniciar ni contaminar variables.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">'if [ -n "$_OLD_LD_LIBRARY_PATH" ]; then export LD_LIBRARY_PATH="$_OLD_LD_LIBRARY_PATH"; fi\nunset _OLD_LD_LIBRARY_PATH\n'</span> <span class="op">&gt;</span> <span class="st">"</span><span class="va">$MAMBA_ROOT_PREFIX</span><span class="st">/envs/swash/etc/conda/deactivate.d/restore_ld.sh"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> Restaura exactamente tu <code>LD_LIBRARY_PATH</code> original al desactivar el entorno y limpia la variable temporal. Así puedes alternar entre SWASH y Delft3D en la misma terminal cuantas veces quieras sin reiniciar ni contaminar variables.</li>
+</ul>
 </section>
 <section id="línea-4.5-activar-el-entorno-aislado-swash" class="level3">
 <h3 class="anchored" data-anchor-id="línea-4.5-activar-el-entorno-aislado-swash">Línea 4.5 — Activar el entorno aislado <code>swash</code></h3>
-<p>```bash</p>
-<p>micromamba activate swash</p>
-<p>```</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>(swash) usuario@EQUIPO:~$</p>
-<p>```</p>
-<p><em>(Observa el prefijo</em> <code>(swash)</code> <em>al inicio de la línea).</em></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">micromamba</span> activate swash</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code>(swash) usuario@EQUIPO:~$</code></pre>
+<p><em>(Observa el prefijo <code>(swash)</code> al inicio de la línea).</em></p>
 </section>
 <section id="línea-4.6-verificación-crítica-del-módulo-4-confirmar-aislamiento-al-100" class="level3">
 <h3 class="anchored" data-anchor-id="línea-4.6-verificación-crítica-del-módulo-4-confirmar-aislamiento-al-100">Línea 4.6 — Verificación crítica del Módulo 4 (confirmar aislamiento al 100%)</h3>
-<p>```bash</p>
-<p>which gfortran mpif90 mpirun cmake &amp;&amp; mpirun –version | head -n 2 &amp;&amp; echo “LD_LIBRARY_PATH=${LD_LIBRARY_PATH:-&lt;vacio&gt;}”</p>
-<p>```</p>
-<p>* **¿Qué hace?** Verifica desde qué carpeta se carga cada herramienta, confirma que el lanzador activo es HYDRA (de MPICH) y valida que <code>isolate_ld.sh</code> vació <code>LD_LIBRARY_PATH</code>.</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>/home/&lt;tu_usuario&gt;/micromamba/envs/swash/bin/gfortran</p>
-<p>/home/&lt;tu_usuario&gt;/micromamba/envs/swash/bin/mpif90</p>
-<p>/home/&lt;tu_usuario&gt;/micromamba/envs/swash/bin/mpirun</p>
-<p>/home/&lt;tu_usuario&gt;/micromamba/envs/swash/bin/cmake</p>
-<p>HYDRA build details:</p>
-<pre><code>Version:                                 5.x.x</code></pre>
-<p>LD_LIBRARY_PATH=&lt;vacio&gt;</p>
-<p>```</p>
-<p>* **Si no coincide:** Ninguna de las 4 rutas debe comenzar por <code>/usr/bin</code>. Si alguna apunta a <code>/usr/bin</code>, comprueba que aparezca <code>(swash)</code> en tu terminal y repite la Línea 4.5.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span> gfortran mpif90 mpirun cmake <span class="kw">&amp;&amp;</span> <span class="ex">mpirun</span> <span class="at">--version</span> <span class="kw">|</span> <span class="fu">head</span> <span class="at">-n</span> 2 <span class="kw">&amp;&amp;</span> <span class="bu">echo</span> <span class="st">"LD_LIBRARY_PATH=</span><span class="va">${LD_LIBRARY_PATH</span><span class="op">:-</span>&lt;vacio&gt;<span class="va">}</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> Verifica desde qué carpeta se carga cada herramienta, confirma que el lanzador activo es HYDRA (de MPICH) y valida que <code>isolate_ld.sh</code> vació <code>LD_LIBRARY_PATH</code>.</li>
+</ul>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code>/home/&lt;tu_usuario&gt;/micromamba/envs/swash/bin/gfortran
+/home/&lt;tu_usuario&gt;/micromamba/envs/swash/bin/mpif90
+/home/&lt;tu_usuario&gt;/micromamba/envs/swash/bin/mpirun
+/home/&lt;tu_usuario&gt;/micromamba/envs/swash/bin/cmake
+HYDRA build details:
+    Version:                                 5.x.x
+LD_LIBRARY_PATH=&lt;vacio&gt;</code></pre>
+<ul>
+<li><strong>Si no coincide:</strong> Ninguna de las 4 rutas debe comenzar por <code>/usr/bin</code>. Si alguna apunta a <code>/usr/bin</code>, comprueba que aparezca <code>(swash)</code> en tu terminal y repite la Línea 4.5.</li>
+</ul>
 <hr>
 </section>
 </section>
@@ -756,261 +903,363 @@ window.Quarto = {
 <p>Asegúrate de seguir viendo <code>(swash)</code> al inicio de tu línea de comandos antes de ejecutar este módulo.</p>
 <section id="línea-5.1-clonar-el-repositorio-oficial-de-swash-desde-gitlab-de-tu-delft" class="level3">
 <h3 class="anchored" data-anchor-id="línea-5.1-clonar-el-repositorio-oficial-de-swash-desde-gitlab-de-tu-delft">Línea 5.1 — Clonar el repositorio oficial de SWASH desde GitLab de TU Delft</h3>
-<p>```bash</p>
-<p>cd ~/src_modelos &amp;&amp; git clone [<a href="https://gitlab.tudelft.nl/citg/wavemodels/swash.git%5D(https://gitlab.tudelft.nl/citg/wavemodels/swash.git)">https://gitlab.tudelft.nl/citg/wavemodels/swash.git](https://gitlab.tudelft.nl/citg/wavemodels/swash.git)</a></p>
-<p>```</p>
-<p>* **¿Qué hace?** Descarga la versión oficial más reciente del código fuente de SWASH, junto con sus manuales PDF y utilidades, dentro de <code>~/src_modelos/swash</code>.</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>Cloning into ‘swash’…</p>
-<p>Receiving objects: 100% (…), done.</p>
-<p>Resolving deltas: 100% (…), done.</p>
-<p>```</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/src_modelos <span class="kw">&amp;&amp;</span> <span class="fu">git</span> clone https://gitlab.tudelft.nl/citg/wavemodels/swash.git</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> Descarga la versión oficial más reciente del código fuente de SWASH, junto con sus manuales PDF y utilidades, dentro de <code>~/src_modelos/swash</code>.</li>
+</ul>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code>Cloning into 'swash'...
+Receiving objects: 100% (...), done.
+Resolving deltas: 100% (...), done.</code></pre>
 </section>
 <section id="línea-5.2-crear-una-carpeta-limpia-de-compilación-separada-out-of-source-build" class="level3">
-<h3 class="anchored" data-anchor-id="línea-5.2-crear-una-carpeta-limpia-de-compilación-separada-out-of-source-build">Línea 5.2 — Crear una carpeta limpia de compilación separada (*out-of-source build*)</h3>
-<p>```bash</p>
-<p>cd ~/src_modelos/swash &amp;&amp; rm -rf build &amp;&amp; mkdir build &amp;&amp; cd build</p>
-<p>```</p>
-<p>* **¿Qué hace?** Garantiza una carpeta <code>build</code> vacía y mantiene intacto el código fuente original. Si algún día quieres recompilar o actualizar, basta con borrar <code>build</code>.</p>
+<h3 class="anchored" data-anchor-id="línea-5.2-crear-una-carpeta-limpia-de-compilación-separada-out-of-source-build">Línea 5.2 — Crear una carpeta limpia de compilación separada (<em>out-of-source build</em>)</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/src_modelos/swash <span class="kw">&amp;&amp;</span> <span class="fu">rm</span> <span class="at">-rf</span> build <span class="kw">&amp;&amp;</span> <span class="fu">mkdir</span> build <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> build</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> Garantiza una carpeta <code>build</code> vacía y mantiene intacto el código fuente original. Si algún día quieres recompilar o actualizar, basta con borrar <code>build</code>.</li>
+</ul>
 </section>
 <section id="línea-5.3-configurar-el-proyecto-con-cmake-forzando-el-uso-exclusivo-del-entorno-swash" class="level3">
 <h3 class="anchored" data-anchor-id="línea-5.3-configurar-el-proyecto-con-cmake-forzando-el-uso-exclusivo-del-entorno-swash">Línea 5.3 — Configurar el proyecto con CMake forzando el uso exclusivo del entorno <code>swash</code></h3>
-<p>```bash</p>
-<p>cmake .. -G Ninja -DMPI=ON -DCMAKE_PREFIX_PATH=“<span class="math inline">\(CONDA\_PREFIX" -DCMAKE\_Fortran\_COMPILER="\)</span>CONDA_PREFIX/bin/mpif90” -DCMAKE_INSTALL_PREFIX=“<span class="math inline">\(CONDA\_PREFIX" -DCMAKE\_INSTALL\_RPATH="\)</span>CONDA_PREFIX/lib” -DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON</p>
-<p>```</p>
-<p>* **¿Qué hace exactamente esta línea?**</p>
-<p>* <code>cmake .. -G Ninja -DMPI=ON</code>: Lee <code>CMakeLists.txt</code> de la carpeta padre, genera archivos de compilación para Ninja y activa el soporte paralelo MPI (sirve tanto para 1 núcleo como para múltiples núcleos).</p>
-<p>* <code>-DCMAKE_PREFIX_PATH="$CONDA_PREFIX"</code>: Ordena a CMake buscar dependencias únicamente dentro del entorno <code>swash</code> activo.</p>
-<p><code>-DCMAKE_Fortran_COMPILER="$CONDA_PREFIX/bin/mpif90"</code><em>:</em> *Crítico:** usa el envoltorio <code>mpif90</code> en lugar de <code>gfortran</code> puro para incluir automáticamente la ruta de <code>mpi.mod</code>, evitando el clásico error fatal al compilar <code>swanparll.f</code>.</p>
-<p>* <code>-DCMAKE_INSTALL_PREFIX="$CONDA_PREFIX"</code>: Instala <code>swash.exe</code>, <code>swashrun</code>, manuales y herramientas dentro de <code>~/micromamba/envs/swash/</code>.</p>
-<p>* <code>-DCMAKE_INSTALL_RPATH="$CONDA_PREFIX/lib"</code> y <code>-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON</code>: Graba permanentemente dentro del binario <code>swash.exe</code> la ruta exacta de sus librerías <code>.so</code>, garantizando aislamiento total al ejecutarlo.</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>– The Fortran compiler identification is GNU 15.x.x</p>
-<p>– Found Perl: /home/&lt;tu_usuario&gt;/micromamba/envs/swash/bin/perl</p>
-<p>– Found MPI_Fortran: /home/&lt;tu_usuario&gt;/micromamba/envs/swash/bin/mpif90</p>
-<p>– Found MPI: TRUE (found version “5.0”) found components: Fortran</p>
-<p>– Configuring done</p>
-<p>– Build files have been written to: /home/&lt;tu_usuario&gt;/src_modelos/swash/build</p>
-<p>```</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> .. <span class="at">-G</span> Ninja <span class="at">-DMPI</span><span class="op">=</span>ON <span class="at">-DCMAKE_PREFIX_PATH</span><span class="op">=</span><span class="st">"</span><span class="va">$CONDA_PREFIX</span><span class="st">"</span> <span class="at">-DCMAKE_Fortran_COMPILER</span><span class="op">=</span><span class="st">"</span><span class="va">$CONDA_PREFIX</span><span class="st">/bin/mpif90"</span> <span class="at">-DCMAKE_INSTALL_PREFIX</span><span class="op">=</span><span class="st">"</span><span class="va">$CONDA_PREFIX</span><span class="st">"</span> <span class="at">-DCMAKE_INSTALL_RPATH</span><span class="op">=</span><span class="st">"</span><span class="va">$CONDA_PREFIX</span><span class="st">/lib"</span> <span class="at">-DCMAKE_INSTALL_RPATH_USE_LINK_PATH</span><span class="op">=</span>ON</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace exactamente esta línea?</strong>
+<ul>
+<li><code>cmake .. -G Ninja -DMPI=ON</code>: Lee <code>CMakeLists.txt</code> de la carpeta padre, genera archivos de compilación para Ninja y activa el soporte paralelo MPI (sirve tanto para 1 núcleo como para múltiples núcleos).</li>
+<li><code>-DCMAKE_PREFIX_PATH="$CONDA_PREFIX"</code>: Ordena a CMake buscar dependencias únicamente dentro del entorno <code>swash</code> activo.</li>
+<li><code>-DCMAKE_Fortran_COMPILER="$CONDA_PREFIX/bin/mpif90"</code>: <strong>Crítico:</strong> usa el envoltorio <code>mpif90</code> en lugar de <code>gfortran</code> puro para incluir automáticamente la ruta de <code>mpi.mod</code>, evitando el clásico error fatal al compilar <code>swanparll.f</code>.</li>
+<li><code>-DCMAKE_INSTALL_PREFIX="$CONDA_PREFIX"</code>: Instala <code>swash.exe</code>, <code>swashrun</code>, manuales y herramientas dentro de <code>~/micromamba/envs/swash/</code>.</li>
+<li><code>-DCMAKE_INSTALL_RPATH="$CONDA_PREFIX/lib"</code> y <code>-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON</code>: Graba permanentemente dentro del binario <code>swash.exe</code> la ruta exacta de sus librerías <code>.so</code>, garantizando aislamiento total al ejecutarlo.</li>
+</ul></li>
+</ul>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code>-- The Fortran compiler identification is GNU 15.x.x
+-- Found Perl: /home/&lt;tu_usuario&gt;/micromamba/envs/swash/bin/perl
+-- Found MPI_Fortran: /home/&lt;tu_usuario&gt;/micromamba/envs/swash/bin/mpif90
+-- Found MPI: TRUE (found version "5.0") found components: Fortran
+-- Configuring done
+-- Build files have been written to: /home/&lt;tu_usuario&gt;/src_modelos/swash/build</code></pre>
 </section>
 <section id="línea-5.4-compilar-todo-el-código-fuente-de-swash-aprox.-1-a-2-minutos" class="level3">
 <h3 class="anchored" data-anchor-id="línea-5.4-compilar-todo-el-código-fuente-de-swash-aprox.-1-a-2-minutos">Línea 5.4 — Compilar todo el código fuente de SWASH (aprox. 1 a 2 minutos)</h3>
-<p>```bash</p>
-<p>cmake –build .</p>
-<p>```</p>
-<p>* **¿Qué hace?** Invoca a Ninja para preprocesar los archivos Fortran con Perl, compilar los ~326 módulos numéricos de SWASH y enlazar el binario final <code>bin/swash.exe</code>.</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>[1/326] …</p>
-<p>…</p>
-<p>[326/326] Linking Fortran executable bin/swash.exe</p>
-<p>```</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--build</span> .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> Invoca a Ninja para preprocesar los archivos Fortran con Perl, compilar los ~326 módulos numéricos de SWASH y enlazar el binario final <code>bin/swash.exe</code>.</li>
+</ul>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code>[1/326] ...
+...
+[326/326] Linking Fortran executable bin/swash.exe</code></pre>
 </section>
 <section id="línea-5.5-instalar-el-ejecutable-scripts-y-manuales-dentro-del-entorno-swash" class="level3">
 <h3 class="anchored" data-anchor-id="línea-5.5-instalar-el-ejecutable-scripts-y-manuales-dentro-del-entorno-swash">Línea 5.5 — Instalar el ejecutable, scripts y manuales dentro del entorno <code>swash</code></h3>
-<p>```bash</p>
-<p>cmake –install .</p>
-<p>```</p>
-<p>* **¿Qué hace?** Copia <code>swash.exe</code> y <code>swashrun</code> a <code>$CONDA_PREFIX/bin/</code>, la librería estática a <code>lib/</code>, los manuales oficiales (<code>swashuse.pdf</code> y <code>swashtech.pdf</code>) a <code>doc/</code> y las rutinas de MATLAB a <code>tools/</code>.</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>– Installing: /home/&lt;tu_usuario&gt;/micromamba/envs/swash/bin/swash.exe</p>
-<p>– Set non-toolchain portion of runtime path of “…/swash.exe” to “…/envs/swash/lib”</p>
-<p>– Installing: …/doc/swashtech.pdf</p>
-<p>– Installing: …/doc/swashuse.pdf</p>
-<p>– Installing: …/bin/swashrun</p>
-<p>```</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--install</span> .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> Copia <code>swash.exe</code> y <code>swashrun</code> a <code>$CONDA_PREFIX/bin/</code>, la librería estática a <code>lib/</code>, los manuales oficiales (<code>swashuse.pdf</code> y <code>swashtech.pdf</code>) a <code>doc/</code> y las rutinas de MATLAB a <code>tools/</code>.</li>
+</ul>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code>-- Installing: /home/&lt;tu_usuario&gt;/micromamba/envs/swash/bin/swash.exe
+-- Set non-toolchain portion of runtime path of ".../swash.exe" to ".../envs/swash/lib"
+-- Installing: .../doc/swashtech.pdf
+-- Installing: .../doc/swashuse.pdf
+-- Installing: .../bin/swashrun</code></pre>
 </section>
 <section id="línea-5.6-verificación-final-del-módulo-5-ubicación-y-aislamiento-real-con-ldd" class="level3">
 <h3 class="anchored" data-anchor-id="línea-5.6-verificación-final-del-módulo-5-ubicación-y-aislamiento-real-con-ldd">Línea 5.6 — Verificación final del Módulo 5 (ubicación y aislamiento real con <code>ldd</code>)</h3>
-<p>```bash</p>
-<p>which swash.exe &amp;&amp; ldd “$(which swash.exe)” | grep -E “mpi|gfortran”</p>
-<p>```</p>
-<p>* **¿Qué hace?** Confirma que el sistema encuentra <code>swash.exe</code> desde cualquier carpeta e inspecciona las librerías compartidas (<code>.so</code>) que cargará al arrancar. Es la prueba definitiva de que no existe ningún cruce con Delft3D ni con <code>/usr/lib</code>.</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>/home/&lt;tu_usuario&gt;/micromamba/envs/swash/bin/swash.exe</p>
-<pre><code>    [libmpifort.so](http://libmpifort.so).12 =&amp;gt; /home/&amp;lt;tu\_usuario&amp;gt;/micromamba/envs/swash/lib/[libmpifort.so](http://libmpifort.so).12
-
-    [libmpi.so](http://libmpi.so).12 =&amp;gt; /home/&amp;lt;tu\_usuario&amp;gt;/micromamba/envs/swash/lib/[libmpi.so](http://libmpi.so).12
-
-    [libgfortran.so](http://libgfortran.so).5 =&amp;gt; /home/&amp;lt;tu\_usuario&amp;gt;/micromamba/envs/swash/lib/[libgfortran.so](http://libgfortran.so).5</code></pre>
-<p>```</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">which</span> swash.exe <span class="kw">&amp;&amp;</span> <span class="fu">ldd</span> <span class="st">"</span><span class="va">$(</span><span class="fu">which</span> swash.exe<span class="va">)</span><span class="st">"</span> <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">"mpi|gfortran"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> Confirma que el sistema encuentra <code>swash.exe</code> desde cualquier carpeta e inspecciona las librerías compartidas (<code>.so</code>) que cargará al arrancar. Es la prueba definitiva de que no existe ningún cruce con Delft3D ni con <code>/usr/lib</code>.</li>
+</ul>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code>/home/&lt;tu_usuario&gt;/micromamba/envs/swash/bin/swash.exe
+        libmpifort.so.12 =&gt; /home/&lt;tu_usuario&gt;/micromamba/envs/swash/lib/libmpifort.so.12
+        libmpi.so.12 =&gt; /home/&lt;tu_usuario&gt;/micromamba/envs/swash/lib/libmpi.so.12
+        libgfortran.so.5 =&gt; /home/&lt;tu_usuario&gt;/micromamba/envs/swash/lib/libgfortran.so.5</code></pre>
 <hr>
 </section>
 </section>
 <section id="módulo-6-prueba-integral-3d-en-paralelo-mpi-y-exportación-a-netcdf" class="level2">
 <h2 class="anchored" data-anchor-id="módulo-6-prueba-integral-3d-en-paralelo-mpi-y-exportación-a-netcdf">Módulo 6: Prueba integral 3D en paralelo (MPI) y exportación a NetCDF</h2>
-<p>Para validar la compilación, construiremos un canal rectangular tridimensional de prueba (<span class="math inline">\(100\\text{ m}\)</span> de largo <span class="math inline">\(\\times\)</span> <span class="math inline">\(20\\text{ m}\)</span> de ancho, <span class="math inline">\(5\\text{ m}\)</span> de profundidad plana, 2 capas verticales) con oleaje regular incidente (<span class="math inline">\(H = 0.1\\text{ m}\)</span>, <span class="math inline">\(T = 4\\text{ s}\)</span>) durante 10 segundos.</p>
+<p>Para validar la compilación, construiremos un canal rectangular tridimensional de prueba (<span class="math inline">\(100\text{ m}\)</span> de largo <span class="math inline">\(\times\)</span> <span class="math inline">\(20\text{ m}\)</span> de ancho, <span class="math inline">\(5\text{ m}\)</span> de profundidad plana, 2 capas verticales) con oleaje regular incidente (<span class="math inline">\(H = 0.1\text{ m}\)</span>, <span class="math inline">\(T = 4\text{ s}\)</span>) durante 10 segundos.</p>
 <section id="línea-6.1-crear-la-carpeta-de-prueba-y-entrar-en-ella" class="level3">
 <h3 class="anchored" data-anchor-id="línea-6.1-crear-la-carpeta-de-prueba-y-entrar-en-ella">Línea 6.1 — Crear la carpeta de prueba y entrar en ella</h3>
-<p>```bash</p>
-<p>mkdir -p ~/swash_test &amp;&amp; cd ~/swash_test</p>
-<p>```</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/swash_test <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/swash_test</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="línea-6.2-generar-el-archivo-de-batimetría-plana-bottom.bot" class="level3">
 <h3 class="anchored" data-anchor-id="línea-6.2-generar-el-archivo-de-batimetría-plana-bottom.bot">Línea 6.2 — Generar el archivo de batimetría plana (<code>bottom.bot</code>)</h3>
-<p>```bash</p>
-<p>printf “5. 5.\n5. 5.\n” &gt; <a href="http://bottom.bot">bottom.bot</a></p>
-<p>```</p>
-<p>* **¿Qué hace?** Escribe una matriz <span class="math inline">\(2 \\times 2\)</span> con valor <code>5.0</code> metros en las cuatro esquinas. En SWASH, las profundidades bajo el nivel medio del mar son positivas por defecto.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">"5. 5.\n5. 5.\n"</span> <span class="op">&gt;</span> bottom.bot</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> Escribe una matriz <span class="math inline">\(2 \times 2\)</span> con valor <code>5.0</code> metros en las cuatro esquinas. En SWASH, las profundidades bajo el nivel medio del mar son positivas por defecto.</li>
+</ul>
 </section>
 <section id="línea-6.3-generar-el-archivo-de-configuración-del-escenario-3d-test3d.sws" class="level3">
 <h3 class="anchored" data-anchor-id="línea-6.3-generar-el-archivo-de-configuración-del-escenario-3d-test3d.sws">Línea 6.3 — Generar el archivo de configuración del escenario 3D (<code>test3d.sws</code>)</h3>
-<p>```bash</p>
-<p>printf “PROJ ‘Test3D’ ‘01’\nMODE DYNamic TWODimensional\nCGRID 0. 0. 0. 100. 20. 50 10\nVERT 2\nINPGRID BOTTOM 0. 0. 0. 1 1 100. 20.\nREADINP BOTTOM 1. ‘<a href="http://bottom.bot">bottom.bot</a>’ 1 0 FREE\nINIT zero\nNONHYDROSTATIC\nBOU SIDE W CCW BTYPE WEAKrefl CON REGular 0.1 4.\nBOU SIDE E CCW BTYPE RADiation\nTIMEI 0.1 0.5\nBLOCK ‘COMPGRID’ NOHEAD ‘watl.mat’ LAY 3 WATL OUTPUT 000000.000 1. SEC\nCOMPUTE 000000.000 0.05 SEC 000010.000\nSTOP\n” &gt; test3d.sws</p>
-<p>```</p>
-<p><em>(En el Módulo 7 analizamos el significado físico de cada directiva; puedes inspeccionar el archivo creado con</em> <code>cat test3d.sws</code><em>).</em></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">"PROJ 'Test3D' '01'\nMODE DYNamic TWODimensional\nCGRID 0. 0. 0. 100. 20. 50 10\nVERT 2\nINPGRID BOTTOM 0. 0. 0. 1 1 100. 20.\nREADINP BOTTOM 1. 'bottom.bot' 1 0 FREE\nINIT zero\nNONHYDROSTATIC\nBOU SIDE W CCW BTYPE WEAKrefl CON REGular 0.1 4.\nBOU SIDE E CCW BTYPE RADiation\nTIMEI 0.1 0.5\nBLOCK 'COMPGRID' NOHEAD 'watl.mat' LAY 3 WATL OUTPUT 000000.000 1. SEC\nCOMPUTE 000000.000 0.05 SEC 000010.000\nSTOP\n"</span> <span class="op">&gt;</span> test3d.sws</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><em>(En el Módulo 7 analizamos el significado físico de cada directiva; puedes inspeccionar el archivo creado con <code>cat test3d.sws</code>).</em></p>
 </section>
 <section id="línea-6.4-copiar-el-escenario-al-archivo-estándar-input" class="level3">
 <h3 class="anchored" data-anchor-id="línea-6.4-copiar-el-escenario-al-archivo-estándar-input">Línea 6.4 — Copiar el escenario al archivo estándar <code>INPUT</code></h3>
-<p>```bash</p>
-<p>cp test3d.sws INPUT</p>
-<p>```</p>
-<p>* **¿Qué hace?** Al ejecutar <code>swash.exe</code> directamente con <code>mpirun</code>, el modelo siempre busca un archivo llamado exactamente <code>INPUT</code> (en mayúsculas y sin extensión) en la carpeta actual.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> test3d.sws INPUT</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> Al ejecutar <code>swash.exe</code> directamente con <code>mpirun</code>, el modelo siempre busca un archivo llamado exactamente <code>INPUT</code> (en mayúsculas y sin extensión) en la carpeta actual.</li>
+</ul>
 </section>
 <section id="línea-6.5-ejecutar-la-simulación-en-paralelo-usando-2-núcleos-mpi" class="level3">
 <h3 class="anchored" data-anchor-id="línea-6.5-ejecutar-la-simulación-en-paralelo-usando-2-núcleos-mpi">Línea 6.5 — Ejecutar la simulación en paralelo usando 2 núcleos MPI</h3>
-<p>```bash</p>
-<p>mpirun -np 2 swash.exe</p>
-<p>```</p>
-<p>* **¿Qué hace?** Lanza 2 procesos paralelos (<code>-np</code> = <em>number of processes</em>). SWASH divide automáticamente la malla <span class="math inline">\(50 \\times 10\)</span> en dos subdominios e intercambia información en la frontera interna en cada paso de tiempo.</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>SWASH is preparing computation</p>
-<p>+SWASH is processing output request 1</p>
-<p>[ 1%] step 1</p>
-<p>…</p>
-<p>[100%] step 200</p>
-<p>+SWASH is processing output request 1</p>
-<p>```</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb44"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mpirun</span> <span class="at">-np</span> 2 swash.exe</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> Lanza 2 procesos paralelos (<code>-np</code> = <em>number of processes</em>). SWASH divide automáticamente la malla <span class="math inline">\(50 \times 10\)</span> en dos subdominios e intercambia información en la frontera interna en cada paso de tiempo.</li>
+</ul>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code> SWASH is preparing computation
++SWASH is processing output request    1
+[  1%]   step 1
+...
+[100%]   step 200
++SWASH is processing output request    1</code></pre>
 </section>
 <section id="línea-6.6-verificar-la-ejecución-paralela-y-el-archivo-de-diagnóstico-print" class="level3">
 <h3 class="anchored" data-anchor-id="línea-6.6-verificar-la-ejecución-paralela-y-el-archivo-de-diagnóstico-print">Línea 6.6 — Verificar la ejecución paralela y el archivo de diagnóstico <code>PRINT</code></h3>
-<p>```bash</p>
-<p>ls -lh watl.mat PRINT* &amp;&amp; tail -n 10 PRINT-001</p>
-<p>```</p>
-<p>* **¿Qué hace?** SWASH genera un archivo <code>PRINT</code> por cada núcleo MPI (<code>PRINT-001</code> y <code>PRINT-002</code>) y une los resultados en un único <code>watl.mat</code>. <code>tail -n 10</code> confirma que terminó limpiamente en <code>000010.000</code> con <code>STOP</code> y sin errores.</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>-rw-r–r– 1 usuario usuario 17K … PRINT-001</p>
-<p>-rw-r–r– 1 usuario usuario 17K … PRINT-002</p>
-<p>-rw-r–r– 1 usuario usuario 26K … watl.mat</p>
-<p>…</p>
-<p>Time of simulation -&gt; 000009.950 in sec: 9.95000</p>
-<p>Time of simulation -&gt; 000010.000 in sec: 10.00000</p>
-<p>STOP</p>
-<p>```</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb46"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="at">-lh</span> watl.mat PRINT<span class="pp">*</span> <span class="kw">&amp;&amp;</span> <span class="fu">tail</span> <span class="at">-n</span> 10 PRINT-001</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> SWASH genera un archivo <code>PRINT</code> por cada núcleo MPI (<code>PRINT-001</code> y <code>PRINT-002</code>) y une los resultados en un único <code>watl.mat</code>. <code>tail -n 10</code> confirma que terminó limpiamente en <code>000010.000</code> con <code>STOP</code> y sin errores.</li>
+</ul>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code>-rw-r--r-- 1 usuario usuario 17K ... PRINT-001
+-rw-r--r-- 1 usuario usuario 17K ... PRINT-002
+-rw-r--r-- 1 usuario usuario 26K ... watl.mat
+ ...
+ Time of simulation  -&gt;  000009.950         in sec:          9.95000
+ Time of simulation  -&gt;  000010.000         in sec:         10.00000
+ STOP</code></pre>
 </section>
 <section id="línea-6.7-crear-un-script-reutilizable-de-python-para-convertir-.mat-a-netcdf-.nc" class="level3">
 <h3 class="anchored" data-anchor-id="línea-6.7-crear-un-script-reutilizable-de-python-para-convertir-.mat-a-netcdf-.nc">Línea 6.7 — Crear un script reutilizable de Python para convertir <code>.mat</code> a NetCDF (<code>.nc</code>)</h3>
-<p>```bash</p>
-<p>printf “import <a href="http://scipy.io">scipy.io</a> as sio, xarray as xr, numpy as np\nmat = sio.loadmat(‘watl.mat’)\nkeys = sorted(k for k in mat if k.startswith(‘Watlev’))\ndata = np.stack([mat[k] for k in keys], axis=0)\nds = xr.Dataset({‘water_level’: ((‘time’, ‘y’, ‘x’), data)}, coords={‘time’: np.arange(len(keys))})\nds[‘water_level’].attrs = {‘long_name’: ‘Water surface elevation’, ‘units’: ‘m’}\<a href="http://nds.to">nds.to</a>_netcdf(‘<a href="http://watl.nc">watl.nc</a>’)\nprint(‘OK -&gt; <a href="http://watl.nc">watl.nc</a> | dimensiones (time, y, x):’, ds[‘water_level’].shape)\n” &gt; mat_a_<a href="http://nc.py">nc.py</a></p>
-<p>```</p>
-<p>* **¿Qué hace?** Lee <code>watl.mat</code> como diccionario con <code>scipy.io.loadmat</code>, ordena cronológicamente los instantes de la variable <code>WATL</code> (<code>Watlev_000000_000</code>, <code>Watlev_000001_000</code>, etc.), los apila en un cubo 3D <code>(time, y, x)</code> y guarda el dataset con metadatos físicos en formato estándar NetCDF4.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb48"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="bu">printf</span> <span class="st">"import scipy.io as sio, xarray as xr, numpy as np\nmat = sio.loadmat('watl.mat')\nkeys = sorted(k for k in mat if k.startswith('Watlev'))\ndata = np.stack([mat[k] for k in keys], axis=0)\nds = xr.Dataset({'water_level': (('time', 'y', 'x'), data)}, coords={'time': np.arange(len(keys))})\nds['water_level'].attrs = {'long_name': 'Water surface elevation', 'units': 'm'}\nds.to_netcdf('watl.nc')\nprint('OK -&gt; watl.nc | dimensiones (time, y, x):', ds['water_level'].shape)\n"</span> <span class="op">&gt;</span> mat_a_nc.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> Lee <code>watl.mat</code> como diccionario con <code>scipy.io.loadmat</code>, ordena cronológicamente los instantes de la variable <code>WATL</code> (<code>Watlev_000000_000</code>, <code>Watlev_000001_000</code>, etc.), los apila en un cubo 3D <code>(time, y, x)</code> y guarda el dataset con metadatos físicos en formato estándar NetCDF4.</li>
+</ul>
 </section>
 <section id="línea-6.8-ejecutar-la-conversión-a-netcdf" class="level3">
 <h3 class="anchored" data-anchor-id="línea-6.8-ejecutar-la-conversión-a-netcdf">Línea 6.8 — Ejecutar la conversión a NetCDF</h3>
-<p>```bash</p>
-<p>python3 mat_a_<a href="http://nc.py">nc.py</a></p>
-<p>```</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>OK -&gt; <a href="http://watl.nc">watl.nc</a> | dimensiones (time, y, x): (11, 11, 51)</p>
-<p>```</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb49"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> mat_a_nc.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code>OK -&gt; watl.nc | dimensiones (time, y, x): (11, 11, 51)</code></pre>
 </section>
 <section id="línea-6.9-desactivar-swash-y-confirmar-que-el-entorno-base-sigue-intacto" class="level3">
 <h3 class="anchored" data-anchor-id="línea-6.9-desactivar-swash-y-confirmar-que-el-entorno-base-sigue-intacto">Línea 6.9 — Desactivar <code>swash</code> y confirmar que el entorno base sigue intacto</h3>
-<p>```bash</p>
-<p>micromamba deactivate &amp;&amp; which mpirun &amp;&amp; echo “LD_LIBRARY_PATH=${LD_LIBRARY_PATH:-&lt;vacio&gt;}”</p>
-<p>```</p>
-<p>* **¿Qué hace?** Sale del entorno <code>swash</code> y ejecuta automáticamente <code>restore_ld.sh</code>. Desaparece <code>(swash)</code> del prompt; si tenías Delft3D, <code>which mpirun</code> vuelve a <code>/usr/bin/mpirun</code> y <code>LD_LIBRARY_PATH</code> recupera sus rutas originales.</p>
-<p>**Salida esperada:**</p>
-<p>```text</p>
-<p>/usr/bin/mpirun (si ya tenías MPI en Ubuntu; si no, no imprime ruta)</p>
-<p>LD_LIBRARY_PATH=/usr/local/lib: (o &lt;vacio&gt; si tu sistema era nuevo)</p>
-<p>```</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb51"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="ex">micromamba</span> deactivate <span class="kw">&amp;&amp;</span> <span class="fu">which</span> mpirun <span class="kw">&amp;&amp;</span> <span class="bu">echo</span> <span class="st">"LD_LIBRARY_PATH=</span><span class="va">${LD_LIBRARY_PATH</span><span class="op">:-</span>&lt;vacio&gt;<span class="va">}</span><span class="st">"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<ul>
+<li><strong>¿Qué hace?</strong> Sale del entorno <code>swash</code> y ejecuta automáticamente <code>restore_ld.sh</code>. Desaparece <code>(swash)</code> del prompt; si tenías Delft3D, <code>which mpirun</code> vuelve a <code>/usr/bin/mpirun</code> y <code>LD_LIBRARY_PATH</code> recupera sus rutas originales.</li>
+</ul>
+<p><strong>Salida esperada:</strong></p>
+<pre class="text"><code>/usr/bin/mpirun   (si ya tenías MPI en Ubuntu; si no, no imprime ruta)
+LD_LIBRARY_PATH=/usr/local/lib:   (o &lt;vacio&gt; si tu sistema era nuevo)</code></pre>
 <hr>
 </section>
 </section>
 <section id="módulo-7-miniguía-didáctica-para-ejecutar-escenarios-en-swash" class="level2">
 <h2 class="anchored" data-anchor-id="módulo-7-miniguía-didáctica-para-ejecutar-escenarios-en-swash">Módulo 7: Miniguía didáctica para ejecutar escenarios en SWASH</h2>
-<p>Una de las mayores ventajas de SWASH es que **no** necesitas compilar distintos ejecutables para 1D, 2D o 3D: el mismo <code>swash.exe</code> resuelve todos los modos según las instrucciones de tu archivo <code>.sws</code>.</p>
+<p>Una de las mayores ventajas de SWASH es que <strong>no</strong> necesitas compilar distintos ejecutables para 1D, 2D o 3D: el mismo <code>swash.exe</code> resuelve todos los modos según las instrucciones de tu archivo <code>.sws</code>.</p>
 <section id="anatomía-línea-por-línea-de-test3d.sws" class="level3">
 <h3 class="anchored" data-anchor-id="anatomía-línea-por-línea-de-test3d.sws">7.1 Anatomía línea por línea de <code>test3d.sws</code></h3>
-<div class="line-block">Directiva en <code>test3d.sws</code> | Significado físico y numérico (qué controla y consejos clave) |</div>
-<p>|—|—|</p>
-<div class="line-block"><code>PROJ 'Test3D' '01'</code> | Define el nombre del proyecto y el número de corrida. Aparece en el encabezado de los archivos <code>PRINT</code>. |</div>
-<div class="line-block"><code>MODE DYNamic TWODimensional</code> | Simulación dinámica en 2 dimensiones horizontales (<span class="math inline">\(x, y\)</span>). Para un canal unidimensional se cambia a <code>ONEDimensional</code>. |</div>
-<div class="line-block"><code>CGRID 0. 0. 0. 100. 20. 50 10</code> | Malla computacional regular: origen <span class="math inline">\((x\_0=0, y\_0=0)\)</span>, ángulo <span class="math inline">\(0^\\circ\)</span>, longitud <span class="math inline">\(L\_x=100\\text{ m}\)</span>, ancho <span class="math inline">\(L\_y=20\\text{ m}\)</span>, con <span class="math inline">\(m\_x=50\)</span> celdas en <span class="math inline">\(x\)</span> y <span class="math inline">\(m\_y=10\)</span> en <span class="math inline">\(y\)</span> (<span class="math inline">\(\\Delta x = 2\\text{ m}, \\Delta y = 2\\text{ m}\)</span>). Atención: 50 celdas implican 51 nodos. |</div>
-<div class="line-block"><code>VERT 2</code> | Divide la columna de agua en 2 capas verticales sigma. Con 1 a 3 capas, SWASH reproduce con excelente exactitud la dispersión del oleaje hasta aguas intermedias/profundas (<span class="math inline">\(kh\)</span> hasta <span class="math inline">\(\\sim 7\)</span> con 2–3 capas). |</div>
-<div class="line-block"><code>INPGRID BOTTOM 0. 0. 0. 1 1 100. 20.</code> | Malla del archivo de batimetría de entrada: origen <span class="math inline">\((0,0)\)</span>, ángulo <span class="math inline">\(0^\\circ\)</span>, 1 celda en <span class="math inline">\(x\)</span>, 1 celda en <span class="math inline">\(y\)</span>, con paso <span class="math inline">\(\\Delta x=100\\text{ m}\)</span> y <span class="math inline">\(\\Delta y=20\\text{ m}\)</span> (<span class="math inline">\(2 \\times 2\)</span> nodos). |</div>
-<div class="line-block"><code>READINP BOTTOM 1. 'bottom.bot' 1 0 FREE</code> | Lee las profundidades de <code>bottom.bot</code> multiplicadas por factor <code>1.0</code> (si tus cotas batimétricas son negativas bajo el agua, usa <code>-1.</code> para invertir el signo). |</div>
-<div class="line-block"><code>INIT zero</code> | Condición inicial en reposo absoluto: nivel del mar <span class="math inline">\(= 0\\text{ m}\)</span> y velocidades <span class="math inline">\(u, v, w = 0\\text{ m/s}\)</span> en <span class="math inline">\(t = 0\)</span>. |</div>
-<div class="line-block"><code>NONHYDROSTATIC</code> | Activa la corrección de presión no hidrostática. Es el corazón de SWASH: sin esta línea se reduce a ecuaciones de aguas someras hidrostáticas (sin dispersión de frecuencia). |</div>
-<div class="line-block"><code>BOU SIDE W CCW BTYPE WEAKrefl CON REGular 0.1 4.</code> | Frontera oeste (W): genera oleaje regular constante con altura <span class="math inline">\(H = 0.1\\text{ m}\)</span> y periodo <span class="math inline">\(T = 4\\text{ s}\)</span>. <code>WEAKrefl</code> permite que las ondas reflejadas salgan sin rebotar contra el generador. |</div>
-<div class="line-block"><code>BOU SIDE E CCW BTYPE RADiation</code> | Frontera este (E): condición de radiación (frontera abierta). En escenarios reales conviene añadir una capa esponja (ej. <code>SPONgelayer EAST 20.</code>) para absorber por completo la energía saliente. |</div>
-<div class="line-block"><code>TIMEI 0.1 0.5</code> | Control adaptativo del paso de tiempo mediante el número de Courant (CFL): si <span class="math inline">\(\\text{CFL} &amp;gt; 0.5\)</span> reduce <span class="math inline">\(\\Delta t\)</span> a la mitad; si <span class="math inline">\(\\text{CFL} &amp;lt; 0.1\)</span> lo duplica. |</div>
-<div class="line-block"><code>BLOCK 'COMPGRID' NOHEAD 'watl.mat' LAY 3 WATL OUTPUT 000000.000 1. SEC</code> | Guarda la elevación de la superficie libre (<code>WATL</code>) en toda la malla cada 1 segundo desde <span class="math inline">\(t=0\)</span> en formato <code>.mat</code>. |</div>
-<div class="line-block"><code>COMPUTE 000000.000 0.05 SEC 000010.000</code> | Inicia la integración numérica en <span class="math inline">\(t=0\\text{ s}\)</span>, con paso inicial <span class="math inline">\(\\Delta t=0.05\\text{ s}\)</span>, hasta finalizar en <span class="math inline">\(t=10\\text{ s}\)</span> (formato <code>HHMMSS.mmm</code>). |</div>
-<div class="line-block"><code>STOP</code> | Cierra el archivo de instrucciones. Todo lo que escribas después de <code>STOP</code> será ignorado. |</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Directiva en <code>test3d.sws</code></th>
+<th>Significado físico y numérico (qué controla y consejos clave)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>PROJ 'Test3D' '01'</code></td>
+<td>Define el nombre del proyecto y el número de corrida. Aparece en el encabezado de los archivos <code>PRINT</code>.</td>
+</tr>
+<tr class="even">
+<td><code>MODE DYNamic TWODimensional</code></td>
+<td>Simulación dinámica en 2 dimensiones horizontales (<span class="math inline">\(x, y\)</span>). Para un canal unidimensional se cambia a <code>ONEDimensional</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>CGRID 0. 0. 0. 100. 20. 50 10</code></td>
+<td>Malla computacional regular: origen <span class="math inline">\((x_0=0, y_0=0)\)</span>, ángulo <span class="math inline">\(0^\circ\)</span>, longitud <span class="math inline">\(L_x=100\text{ m}\)</span>, ancho <span class="math inline">\(L_y=20\text{ m}\)</span>, con <span class="math inline">\(m_x=50\)</span> celdas en <span class="math inline">\(x\)</span> y <span class="math inline">\(m_y=10\)</span> en <span class="math inline">\(y\)</span> (<span class="math inline">\(\Delta x = 2\text{ m}, \Delta y = 2\text{ m}\)</span>). Atención: 50 celdas implican 51 nodos.</td>
+</tr>
+<tr class="even">
+<td><code>VERT 2</code></td>
+<td>Divide la columna de agua en 2 capas verticales sigma. Con 1 a 3 capas, SWASH reproduce con excelente exactitud la dispersión del oleaje hasta aguas intermedias/profundas (<span class="math inline">\(kh\)</span> hasta <span class="math inline">\(\sim 7\)</span> con 2–3 capas).</td>
+</tr>
+<tr class="odd">
+<td><code>INPGRID BOTTOM 0. 0. 0. 1 1 100. 20.</code></td>
+<td>Malla del archivo de batimetría de entrada: origen <span class="math inline">\((0,0)\)</span>, ángulo <span class="math inline">\(0^\circ\)</span>, 1 celda en <span class="math inline">\(x\)</span>, 1 celda en <span class="math inline">\(y\)</span>, con paso <span class="math inline">\(\Delta x=100\text{ m}\)</span> y <span class="math inline">\(\Delta y=20\text{ m}\)</span> (<span class="math inline">\(2 \times 2\)</span> nodos).</td>
+</tr>
+<tr class="even">
+<td><code>READINP BOTTOM 1. 'bottom.bot' 1 0 FREE</code></td>
+<td>Lee las profundidades de <code>bottom.bot</code> multiplicadas por factor <code>1.0</code> (si tus cotas batimétricas son negativas bajo el agua, usa <code>-1.</code> para invertir el signo).</td>
+</tr>
+<tr class="odd">
+<td><code>INIT zero</code></td>
+<td>Condición inicial en reposo absoluto: nivel del mar <span class="math inline">\(= 0\text{ m}\)</span> y velocidades <span class="math inline">\(u, v, w = 0\text{ m/s}\)</span> en <span class="math inline">\(t = 0\)</span>.</td>
+</tr>
+<tr class="even">
+<td><code>NONHYDROSTATIC</code></td>
+<td>Activa la corrección de presión no hidrostática. Es el corazón de SWASH: sin esta línea se reduce a ecuaciones de aguas someras hidrostáticas (sin dispersión de frecuencia).</td>
+</tr>
+<tr class="odd">
+<td><code>BOU SIDE W CCW BTYPE WEAKrefl CON REGular 0.1 4.</code></td>
+<td>Frontera oeste (W): genera oleaje regular constante con altura <span class="math inline">\(H = 0.1\text{ m}\)</span> y periodo <span class="math inline">\(T = 4\text{ s}\)</span>. <code>WEAKrefl</code> permite que las ondas reflejadas salgan sin rebotar contra el generador.</td>
+</tr>
+<tr class="even">
+<td><code>BOU SIDE E CCW BTYPE RADiation</code></td>
+<td>Frontera este (E): condición de radiación (frontera abierta). En escenarios reales conviene añadir una capa esponja (ej. <code>SPONgelayer EAST 20.</code>) para absorber por completo la energía saliente.</td>
+</tr>
+<tr class="odd">
+<td><code>TIMEI 0.1 0.5</code></td>
+<td>Control adaptativo del paso de tiempo mediante el número de Courant (CFL): si <span class="math inline">\(\text{CFL} &gt; 0.5\)</span> reduce <span class="math inline">\(\Delta t\)</span> a la mitad; si <span class="math inline">\(\text{CFL} &lt; 0.1\)</span> lo duplica.</td>
+</tr>
+<tr class="even">
+<td><code>BLOCK 'COMPGRID' NOHEAD 'watl.mat' LAY 3 WATL OUTPUT 000000.000 1. SEC</code></td>
+<td>Guarda la elevación de la superficie libre (<code>WATL</code>) en toda la malla cada 1 segundo desde <span class="math inline">\(t=0\)</span> en formato <code>.mat</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>COMPUTE 000000.000 0.05 SEC 000010.000</code></td>
+<td>Inicia la integración numérica en <span class="math inline">\(t=0\text{ s}\)</span>, con paso inicial <span class="math inline">\(\Delta t=0.05\text{ s}\)</span>, hasta finalizar en <span class="math inline">\(t=10\text{ s}\)</span> (formato <code>HHMMSS.mmm</code>).</td>
+</tr>
+<tr class="even">
+<td><code>STOP</code></td>
+<td>Cierra el archivo de instrucciones. Todo lo que escribas después de <code>STOP</code> será ignorado.</td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="ejemplo-adicional-escenario-1d-canal-de-laboratorio-flume" class="level3">
 <h3 class="anchored" data-anchor-id="ejemplo-adicional-escenario-1d-canal-de-laboratorio-flume">7.2 Ejemplo adicional: escenario 1D (canal de laboratorio / <em>flume</em>)</h3>
 <p>En investigación y docencia es común validar primero un canal 1D (por ejemplo, propagación de oleaje sobre un perfil de playa o un arrecife sumergido) antes de pasar a 2D/3D. Fíjate en las tres diferencias clave respecto al caso 3D: <code>ONEDimensional</code>, el último valor de <code>CGRID</code> es <code>0</code> (cero celdas en <span class="math inline">\(y\)</span>) y se usa una sola línea de batimetría (<code>fondo1d.bot</code> conteniendo <code>0.6 0.6</code>):</p>
-<p>```text</p>
-<p>PROJ ‘Canal1D’ ‘01’</p>
-<p>MODE DYNamic ONEDimensional</p>
-<p>CGRID 0. 0. 0. 40. 0. 400 0</p>
-<p>VERT 2</p>
-<p>INPGRID BOTTOM 0. 0. 0. 1 0 40. 0.</p>
-<p>READINP BOTTOM 1. ‘<a href="http://fondo1d.bot">fondo1d.bot</a>’ 1 0 FREE</p>
-<p>INIT zero</p>
-<p>NONHYDROSTATIC</p>
-<p>BOU SIDE W BTYPE WEAKrefl CON REGular 0.08 1.5</p>
-<p>BOU SIDE E BTYPE RADiation</p>
-<p>SPONgelayer EAST 6.</p>
-<p>TIMEI 0.1 0.5</p>
-<p>TABLE ‘COMPGRID’ NOHEAD ‘perfil1d.tbl’ XP BOTL WATL OUTPUT 000000.000 0.2 SEC</p>
-<p>COMPUTE 000000.000 0.01 SEC 000030.000</p>
-<p>STOP</p>
-<p>```</p>
+<pre class="text"><code>PROJ 'Canal1D' '01'
+MODE DYNamic ONEDimensional
+CGRID 0. 0. 0. 40. 0. 400 0
+VERT 2
+INPGRID BOTTOM 0. 0. 0. 1 0 40. 0.
+READINP BOTTOM 1. 'fondo1d.bot' 1 0 FREE
+INIT zero
+NONHYDROSTATIC
+BOU SIDE W BTYPE WEAKrefl CON REGular 0.08 1.5
+BOU SIDE E BTYPE RADiation
+SPONgelayer EAST 6.
+TIMEI 0.1 0.5
+TABLE 'COMPGRID' NOHEAD 'perfil1d.tbl' XP BOTL WATL OUTPUT 000000.000 0.2 SEC
+COMPUTE 000000.000 0.01 SEC 000030.000
+STOP</code></pre>
 <p>Para correr este escenario 1D dentro de su carpeta (con el entorno <code>swash</code> activado), basta con usar 1 solo núcleo:</p>
-<p>```bash</p>
-<p>cp canal1d.sws INPUT &amp;&amp; mpirun -np 1 swash.exe</p>
-<p>```</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb54"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> canal1d.sws INPUT <span class="kw">&amp;&amp;</span> <span class="ex">mpirun</span> <span class="at">-np</span> 1 swash.exe</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="selección-óptima-de-núcleos--np" class="level3">
 <h3 class="anchored" data-anchor-id="selección-óptima-de-núcleos--np">7.3 Selección óptima de núcleos (<code>-np</code>)</h3>
 <p>Usar más núcleos no siempre es más rápido: en mallas pequeñas, el tiempo que los procesos pierden comunicándose por MPI supera la ganancia de dividir el cálculo.</p>
-<div class="line-block">Tipo de Simulación | Configuración clave en <code>.sws</code> | Comando recomendado | Núcleos (<code>-np</code>) sugeridos |</div>
-<p>|—|—|—|—|</p>
-<div class="line-block">**1D (1 capa)** | <code>MODE DYNamic ONEDimensional</code> + <code>CGRID ... nx 0</code> | <code>mpirun -np 1 swash.exe</code> | 1 núcleo (evita sobrecarga MPI en mallas cortas) |</div>
-<div class="line-block">**1D multicapa (2DV)** | <code>MODE DYNamic ONEDimensional</code> + <code>VERT K</code> | <code>mpirun -np 2 swash.exe</code> | 2 a 4 núcleos en canales muy largos (&gt;1000 celdas) |</div>
-<div class="line-block">**2D horizontal (2DH)** | <code>MODE DYNamic TWODimensional</code> (sin <code>VERT</code>) | <code>mpirun -np 4 swash.exe</code> | 4 núcleos o más según tamaño de malla |</div>
-<div class="line-block">**3D multicapa** | <code>MODE DYNamic TWODimensional</code> + <code>VERT K</code> + <code>NONHYDROSTATIC</code> | <code>mpirun -np 8 swash.exe</code> | Hasta el máximo de núcleos físicos (<code>Core(s) per socket</code> de <code>lscpu</code>) |</div>
-<p>&gt; **Lista de chequeo obligatoria después de cada simulación**</p>
-<p>&gt; 1. Revisa si apareció un archivo <code>Errfile</code> (<code>ls Errfile*</code>). Si existe, ábrelo con <code>cat Errfile</code> para leer advertencias o errores de sintaxis.</p>
-<p>&gt; 2. Verifica las últimas líneas de <code>PRINT-001</code> (<code>tail -n 20 PRINT-001</code>) para confirmar que alcanzó el tiempo final y terminó con <code>STOP</code>.</p>
-<p>&gt; 3. También puedes lanzar SWASH sin activar manualmente el entorno usando: <code>micromamba run -n swash mpirun -np 4 swash.exe</code></p>
-<p>&gt; 4. Consulta los manuales oficiales instalados en tu propio equipo dentro de <code>~/micromamba/envs/swash/doc/swashuse.pdf</code> y <code>swashtech.pdf</code>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tipo de Simulación</th>
+<th>Configuración clave en <code>.sws</code></th>
+<th>Comando recomendado</th>
+<th>Núcleos (<code>-np</code>) sugeridos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>1D (1 capa)</strong></td>
+<td><code>MODE DYNamic ONEDimensional</code> + <code>CGRID ... nx 0</code></td>
+<td><code>mpirun -np 1 swash.exe</code></td>
+<td>1 núcleo (evita sobrecarga MPI en mallas cortas)</td>
+</tr>
+<tr class="even">
+<td><strong>1D multicapa (2DV)</strong></td>
+<td><code>MODE DYNamic ONEDimensional</code> + <code>VERT K</code></td>
+<td><code>mpirun -np 2 swash.exe</code></td>
+<td>2 a 4 núcleos en canales muy largos (&gt;1000 celdas)</td>
+</tr>
+<tr class="odd">
+<td><strong>2D horizontal (2DH)</strong></td>
+<td><code>MODE DYNamic TWODimensional</code> (sin <code>VERT</code>)</td>
+<td><code>mpirun -np 4 swash.exe</code></td>
+<td>4 núcleos o más según tamaño de malla</td>
+</tr>
+<tr class="even">
+<td><strong>3D multicapa</strong></td>
+<td><code>MODE DYNamic TWODimensional</code> + <code>VERT K</code> + <code>NONHYDROSTATIC</code></td>
+<td><code>mpirun -np 8 swash.exe</code></td>
+<td>Hasta el máximo de núcleos físicos (<code>Core(s) per socket</code> de <code>lscpu</code>)</td>
+</tr>
+</tbody>
+</table>
+<blockquote class="blockquote">
+<p><strong>Lista de chequeo obligatoria después de cada simulación</strong> 1. Revisa si apareció un archivo <code>Errfile</code> (<code>ls Errfile*</code>). Si existe, ábrelo con <code>cat Errfile</code> para leer advertencias o errores de sintaxis. 2. Verifica las últimas líneas de <code>PRINT-001</code> (<code>tail -n 20 PRINT-001</code>) para confirmar que alcanzó el tiempo final y terminó con <code>STOP</code>. 3. También puedes lanzar SWASH sin activar manualmente el entorno usando: <code>micromamba run -n swash mpirun -np 4 swash.exe</code> 4. Consulta los manuales oficiales instalados en tu propio equipo dentro de <code>~/micromamba/envs/swash/doc/swashuse.pdf</code> y <code>swashtech.pdf</code>.</p>
+</blockquote>
 <hr>
 </section>
 </section>
 <section id="módulo-8-catálogo-de-errores-comunes-y-soluciones-probadas" class="level2">
 <h2 class="anchored" data-anchor-id="módulo-8-catálogo-de-errores-comunes-y-soluciones-probadas">Módulo 8: Catálogo de errores comunes y soluciones probadas</h2>
 <p>Esta tabla documenta los errores reales que suelen ocurrir al instalar o ejecutar SWASH en WSL2 (y explica por qué esta guía los evita de raíz, o cómo resolverlos en otro equipo):</p>
-<div class="line-block">Error / Síntoma | Causa técnica raíz | Solución definitiva |</div>
-<p>|—|—|—|</p>
-<div class="line-block"><code>PML add procs failed</code> / <code>MPI_Init failed</code> al correr <code>-np 2</code> | OpenMPI 5 de <code>conda-forge</code> intenta inicializar capas de red de clúster (UCX) incompatibles con el kernel virtualizado de WSL2. | Usar MPICH en lugar de OpenMPI dentro del entorno <code>swash</code> (Línea 4.1). |</div>
-<div class="line-block"><code>Fatal Error: Cannot open module file 'mpi.mod'</code> en <code>swanparll.f</code> | Al pasar <code>gfortran</code> puro a CMake dentro de Conda/Mamba, no se agrega automáticamente la carpeta <code>include/</code> donde vive <code>mpi.mod</code>. | Configurar CMake con <code>-DCMAKE_Fortran_COMPILER="$CONDA_PREFIX/bin/mpif90"</code> (Línea 5.3). |</div>
-<div class="line-block">Delft3D dejó de correr o SWASH falla al cargar <code>libmpi.so</code> | Instalar MPI con <code>sudo apt</code> sobrescribió <code>/usr/bin/mpirun</code>, o una variable <code>LD_LIBRARY_PATH</code> en <code>~/.bashrc</code> mezcló librerías. | No usar <code>apt</code> para MPI; aislar todo en Micromamba con <code>RPATH</code> (Línea 5.3) y los scripts <code>isolate_ld.sh</code> / <code>restore_ld.sh</code> (Líneas 4.3–4.4). |</div>
-<div class="line-block"><code>RuntimeWarning: GIL enabled to load module 'cftime._cftime'</code> | Versiones experimentales muy nuevas de Python (3.15+) lanzan avisos con extensiones C de <code>netCDF4</code>/<code>cftime</code>. | Fijar una versión estable como <code>python=3.12</code> al crear el entorno (Línea 4.1). |</div>
-<div class="line-block">Comandos cortados o errores de sintaxis al pegar en WSL | Pegar bloques multilínea con barras <code>\</code> o <code>cat &lt;&lt; EOF</code> en terminales de Windows suele corromper caracteres. | Usar únicamente comandos independientes de una sola línea como los de esta guía. |</div>
-<div class="line-block">Compilación o simulación extremadamente lenta | El proyecto está guardado dentro de <code>/mnt/c/Users/...</code> (disco de Windows) en lugar del sistema Linux. | Mover el proyecto a <code>~/proyectos_swash</code> dentro de Ubuntu y copiar solo los resultados finales hacia Windows. |</div>
-<div class="line-block">La simulación explota (<code>NaN</code>) o <code>dt</code> cae a <code>0.0001 s</code> | Inestabilidad numérica por número de Courant alto, batimetría con saltos bruscos o falta de capa esponja. | Suavizar gradientes batimétricos, verificar al menos 15–20 puntos por longitud de onda (<span class="math inline">\(\\Delta x \\le L/20\)</span>), ajustar <code>TIMEI 0.1 0.5</code> y añadir <code>SPONgelayer</code>. |</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Error / Síntoma</th>
+<th>Causa técnica raíz</th>
+<th>Solución definitiva</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>PML add procs failed</code> / <code>MPI_Init failed</code> al correr <code>-np 2</code></td>
+<td>OpenMPI 5 de <code>conda-forge</code> intenta inicializar capas de red de clúster (UCX) incompatibles con el kernel virtualizado de WSL2.</td>
+<td>Usar MPICH en lugar de OpenMPI dentro del entorno <code>swash</code> (Línea 4.1).</td>
+</tr>
+<tr class="even">
+<td><code>Fatal Error: Cannot open module file 'mpi.mod'</code> en <code>swanparll.f</code></td>
+<td>Al pasar <code>gfortran</code> puro a CMake dentro de Conda/Mamba, no se agrega automáticamente la carpeta <code>include/</code> donde vive <code>mpi.mod</code>.</td>
+<td>Configurar CMake con <code>-DCMAKE_Fortran_COMPILER="$CONDA_PREFIX/bin/mpif90"</code> (Línea 5.3).</td>
+</tr>
+<tr class="odd">
+<td>Delft3D dejó de correr o SWASH falla al cargar <code>libmpi.so</code></td>
+<td>Instalar MPI con <code>sudo apt</code> sobrescribió <code>/usr/bin/mpirun</code>, o una variable <code>LD_LIBRARY_PATH</code> en <code>~/.bashrc</code> mezcló librerías.</td>
+<td>No usar <code>apt</code> para MPI; aislar todo en Micromamba con <code>RPATH</code> (Línea 5.3) y los scripts <code>isolate_ld.sh</code> / <code>restore_ld.sh</code> (Líneas 4.3–4.4).</td>
+</tr>
+<tr class="even">
+<td><code>RuntimeWarning: GIL enabled to load module 'cftime._cftime'</code></td>
+<td>Versiones experimentales muy nuevas de Python (3.15+) lanzan avisos con extensiones C de <code>netCDF4</code>/<code>cftime</code>.</td>
+<td>Fijar una versión estable como <code>python=3.12</code> al crear el entorno (Línea 4.1).</td>
+</tr>
+<tr class="odd">
+<td>Comandos cortados o errores de sintaxis al pegar en WSL</td>
+<td>Pegar bloques multilínea con barras <code>\</code> o <code>cat &lt;&lt; EOF</code> en terminales de Windows suele corromper caracteres.</td>
+<td>Usar únicamente comandos independientes de una sola línea como los de esta guía.</td>
+</tr>
+<tr class="even">
+<td>Compilación o simulación extremadamente lenta</td>
+<td>El proyecto está guardado dentro de <code>/mnt/c/Users/...</code> (disco de Windows) en lugar del sistema Linux.</td>
+<td>Mover el proyecto a <code>~/proyectos_swash</code> dentro de Ubuntu y copiar solo los resultados finales hacia Windows.</td>
+</tr>
+<tr class="odd">
+<td>La simulación explota (<code>NaN</code>) o <code>dt</code> cae a <code>0.0001 s</code></td>
+<td>Inestabilidad numérica por número de Courant alto, batimetría con saltos bruscos o falta de capa esponja.</td>
+<td>Suavizar gradientes batimétricos, verificar al menos 15–20 puntos por longitud de onda (<span class="math inline">\(\Delta x \le L/20\)</span>), ajustar <code>TIMEI 0.1 0.5</code> y añadir <code>SPONgelayer</code>.</td>
+</tr>
+</tbody>
+</table>
 <hr>
 </section>
 <section id="módulo-9-escalabilidad-a-otros-modelos-y-ficha-rápida-de-referencia" class="level2">
@@ -1018,36 +1267,96 @@ window.Quarto = {
 <p>El esquema que acabas de implementar es una arquitectura lista para crecer. Si en el futuro necesitas instalar otros modelos numéricos (como SWAN, XBeach o WW3) con diferentes versiones de compilador o librerías, basta con crear un entorno nuevo sin tocar SWASH ni Delft3D.</p>
 <section id="cómo-crear-un-entorno-aislado-para-cualquier-nuevo-modelo" class="level3">
 <h3 class="anchored" data-anchor-id="cómo-crear-un-entorno-aislado-para-cualquier-nuevo-modelo">9.1 Cómo crear un entorno aislado para cualquier nuevo modelo</h3>
-<p>**Línea 9.1 — Crear un nuevo entorno independiente** <em>(reemplaza</em> <code>NOMBRE_MODELO</code><em>, por ejemplo por</em> <code>swan</code><em>)</em>:</p>
-<p>```bash</p>
-<p>micromamba create -n NOMBRE_MODELO python=3.12 fortran-compiler c-compiler gfortran mpich cmake ninja make git -y</p>
-<p>```</p>
+<p><strong>Línea 9.1 — Crear un nuevo entorno independiente</strong> <em>(reemplaza <code>NOMBRE_MODELO</code>, por ejemplo por <code>swan</code>)</em>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb55"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="ex">micromamba</span> create <span class="at">-n</span> NOMBRE_MODELO python=3.12 fortran-compiler c-compiler gfortran mpich cmake ninja make git <span class="at">-y</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><em>Micromamba reutiliza internamente paquetes idénticos con enlaces duros, ahorrando espacio en disco.</em></p>
-<p>**Línea 9.2 — Copiar los scripts de aislamiento de <code>LD_LIBRARY_PATH</code> desde <code>swash</code> al nuevo entorno:**</p>
-<p>```bash</p>
-<p>mkdir -p “<span class="math inline">\(MAMBA\_ROOT\_PREFIX/envs/NOMBRE\_MODELO/etc/conda/activate.d" "\)</span>MAMBA_ROOT_PREFIX/envs/NOMBRE_MODELO/etc/conda/deactivate.d” &amp;&amp; cp “<span class="math inline">\(MAMBA\_ROOT\_PREFIX/envs/swash/etc/conda/activate.d/isolate\_[ld.sh](http://ld.sh)" "\)</span>MAMBA_ROOT_PREFIX/envs/NOMBRE_MODELO/etc/conda/activate.d/” &amp;&amp; cp “<span class="math inline">\(MAMBA\_ROOT\_PREFIX/envs/swash/etc/conda/deactivate.d/restore\_[ld.sh](http://ld.sh)" "\)</span>MAMBA_ROOT_PREFIX/envs/NOMBRE_MODELO/etc/conda/deactivate.d/”</p>
-<p>```</p>
+<p><strong>Línea 9.2 — Copiar los scripts de aislamiento de <code>LD_LIBRARY_PATH</code> desde <code>swash</code> al nuevo entorno:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb56"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">"</span><span class="va">$MAMBA_ROOT_PREFIX</span><span class="st">/envs/NOMBRE_MODELO/etc/conda/activate.d"</span> <span class="st">"</span><span class="va">$MAMBA_ROOT_PREFIX</span><span class="st">/envs/NOMBRE_MODELO/etc/conda/deactivate.d"</span> <span class="kw">&amp;&amp;</span> <span class="fu">cp</span> <span class="st">"</span><span class="va">$MAMBA_ROOT_PREFIX</span><span class="st">/envs/swash/etc/conda/activate.d/isolate_ld.sh"</span> <span class="st">"</span><span class="va">$MAMBA_ROOT_PREFIX</span><span class="st">/envs/NOMBRE_MODELO/etc/conda/activate.d/"</span> <span class="kw">&amp;&amp;</span> <span class="fu">cp</span> <span class="st">"</span><span class="va">$MAMBA_ROOT_PREFIX</span><span class="st">/envs/swash/etc/conda/deactivate.d/restore_ld.sh"</span> <span class="st">"</span><span class="va">$MAMBA_ROOT_PREFIX</span><span class="st">/envs/NOMBRE_MODELO/etc/conda/deactivate.d/"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="mantenimiento-respaldo-y-limpieza-del-entorno" class="level3">
 <h3 class="anchored" data-anchor-id="mantenimiento-respaldo-y-limpieza-del-entorno">9.2 Mantenimiento, respaldo y limpieza del entorno</h3>
-<div class="line-block">Tarea | Comando de una sola línea | Para qué sirve |</div>
-<p>|—|—|—|</p>
-<div class="line-block">**Ver entornos instalados** | <code>micromamba env list</code> | Lista todos los modelos/entornos aislados disponibles en tu WSL. |</div>
-<div class="line-block">**Respaldar entorno** | <code>micromamba env export -n swash &gt; ~/src_modelos/swash_env.yml</code> | Guarda la receta exacta de versiones para reproducirla en otra PC o compartirla. |</div>
-<div class="line-block">**Liberar espacio en disco** | <code>micromamba clean -a -y</code> | Borra únicamente archivos temporales descargados (no afecta entornos instalados). |</div>
-<div class="line-block">**Borrar carpeta de prueba** | <code>rm -rf ~/swash_test</code> | Elimina el directorio de prueba del Módulo 6 una vez validado todo. |</div>
-<div class="line-block">**Desinstalar SWASH limpio** | <code>micromamba env remove -n swash -y &amp;&amp; rm -rf ~/src_modelos/swash</code> | Elimina SWASH y todas sus librerías sin dejar rastro en el sistema. |</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tarea</th>
+<th>Comando de una sola línea</th>
+<th>Para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Ver entornos instalados</strong></td>
+<td><code>micromamba env list</code></td>
+<td>Lista todos los modelos/entornos aislados disponibles en tu WSL.</td>
+</tr>
+<tr class="even">
+<td><strong>Respaldar entorno</strong></td>
+<td><code>micromamba env export -n swash &gt; ~/src_modelos/swash_env.yml</code></td>
+<td>Guarda la receta exacta de versiones para reproducirla en otra PC o compartirla.</td>
+</tr>
+<tr class="odd">
+<td><strong>Liberar espacio en disco</strong></td>
+<td><code>micromamba clean -a -y</code></td>
+<td>Borra únicamente archivos temporales descargados (no afecta entornos instalados).</td>
+</tr>
+<tr class="even">
+<td><strong>Borrar carpeta de prueba</strong></td>
+<td><code>rm -rf ~/swash_test</code></td>
+<td>Elimina el directorio de prueba del Módulo 6 una vez validado todo.</td>
+</tr>
+<tr class="odd">
+<td><strong>Desinstalar SWASH limpio</strong></td>
+<td><code>micromamba env remove -n swash -y &amp;&amp; rm -rf ~/src_modelos/swash</code></td>
+<td>Elimina SWASH y todas sus librerías sin dejar rastro en el sistema.</td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="ficha-rápida-de-bolsillo-comandos-diarios" class="level3">
 <h3 class="anchored" data-anchor-id="ficha-rápida-de-bolsillo-comandos-diarios">9.3 Ficha rápida de bolsillo (comandos diarios)</h3>
-<div class="line-block">Acción diaria | Comando exacto |</div>
-<p>|—|—|</p>
-<div class="line-block">**1. Entrar al entorno SWASH** | <code>micromamba activate swash</code> |</div>
-<div class="line-block">**2. Ir a la carpeta del proyecto** | <code>cd ~/mi_proyecto_swash</code> |</div>
-<div class="line-block">**3. Preparar entrada y correr en 4 núcleos** | <code>cp escenario.sws INPUT &amp;&amp; mpirun -np 4 swash.exe</code> |</div>
-<div class="line-block">**4. Verificar que terminó sin errores** | <code>tail -n 15 PRINT-001 &amp;&amp; ls Errfile* 2&gt;/dev/null \|\| echo "Sin Errfile"</code> |</div>
-<div class="line-block">**5. Abrir la carpeta actual en Windows** | <code>explorer.exe .</code> |</div>
-<div class="line-block">**6. Salir de SWASH (volver a sistema base / Delft3D)** | <code>micromamba deactivate</code> |</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Acción diaria</th>
+<th>Comando exacto</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>1. Entrar al entorno SWASH</strong></td>
+<td><code>micromamba activate swash</code></td>
+</tr>
+<tr class="even">
+<td><strong>2. Ir a la carpeta del proyecto</strong></td>
+<td><code>cd ~/mi_proyecto_swash</code></td>
+</tr>
+<tr class="odd">
+<td><strong>3. Preparar entrada y correr en 4 núcleos</strong></td>
+<td><code>cp escenario.sws INPUT &amp;&amp; mpirun -np 4 swash.exe</code></td>
+</tr>
+<tr class="even">
+<td><strong>4. Verificar que terminó sin errores</strong></td>
+<td><code>tail -n 15 PRINT-001 &amp;&amp; ls Errfile* 2&gt;/dev/null \|\| echo "Sin Errfile"</code></td>
+</tr>
+<tr class="odd">
+<td><strong>5. Abrir la carpeta actual en Windows</strong></td>
+<td><code>explorer.exe .</code></td>
+</tr>
+<tr class="even">
+<td><strong>6. Salir de SWASH (volver a sistema base / Delft3D)</strong></td>
+<td><code>micromamba deactivate</code></td>
+</tr>
+</tbody>
+</table>
 
 
 </section>
