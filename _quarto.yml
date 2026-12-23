@@ -2,6 +2,7 @@ project:
   type: website
   resources:
     - "images/"
+    - "cv.pdf"
 
 execute:
   freeze: auto
@@ -9,12 +10,22 @@ execute:
 website:
   title: "Ing. Marshall Diaz Londoño"
   navbar:
+    left:
+      - text: "Sobre mí"
+        href: index.qmd
+      - text: "Experiencia"
+        href: experiencia.qmd
+      - text: "Proyectos"
+        href: proyectos.qmd
+      - text: "Notas"
+        href: notas.qmd
+      - text: "Publicaciones"
+        href: publicaciones.qmd
     right:
-      - about.qmd
       - icon: github
         href: https://github.com/marshalldiazlondono/marshalldiazlondono.github.io
       - icon: youtube
-        href: https://www.youtube.com/@MarshallDiazLondono
+        href: https://youtube.com/marshalldiazlondono
 
 format:
   html:
@@ -23,5 +34,3 @@ format:
       dark: darkly
     code-copy: true
     css: styles.css
-
-

@@ -1,15 +1,57 @@
 ---
-title: "mi-sitio-oceanografia"
-listing:
-  contents: posts
-  feed: true
-  sort: "date desc"
-  type: default
-  categories: true
-  sort-ui: false
-  filter-ui: false
+pagetitle: "Ing. Marshall Diaz Londoño"
 page-layout: full
-title-block-banner: true
+toc: false
 ---
+
+::: {.column-screen .hero-banner}
+::: {.hero-container}
+::: {.grid}
+
+::: {.g-col-12 .g-col-md-4 .hero-left}
+![](images/perfil.jpg){.profile-pic}
+
+### Marshall Diaz-Londoño {.hero-name}
+
+**Estudiante de Maestría en Oceanografía Costera**  
+Instituto de Investigaciones Oceanológicas (UABC)
+
+::: {.social-links}
+[<i class="bi bi-envelope-fill"></i>](mailto:marshalldiazlondono@gmail.com)
+[<i class="bi bi-github"></i>](https://github.com/marshalldiazlondono)
+[<i class="bi bi-linkedin"></i>](https://linkedin.com/in/marshalldiazlondono-ing)
+[<i class="bi bi-mortarboard-fill"></i>](https://scholar.google.com/)
+[<i class="bi bi-youtube"></i>](https://youtube.com/@TU-CANAL)
+:::
+:::
+
+::: {.g-col-12 .g-col-md-8 .hero-right}
+## Sobre mí
+
+Ingeniero y estudiante de posgrado enfocado en oceanografía física y modelación numérica costera. Comparto notas técnicas, guías reproducibles y herramientas sobre dinámica del oleaje, hidrodinámica costera y análisis de datos oceanográficos.
+
+[<i class="bi bi-download"></i> Descargar CV](cv.pdf){.btn .btn-cv}
+
+::: {.grid .mt-4}
+::: {.g-col-12 .g-col-md-6}
+### Intereses
+* Hidrodinámica y modelación costera (SWASH, SWAN, XBeach, Delft3D)
+* Dinámica del oleaje y disipación de energía
+* Ciencia reproducible en Python y SIG
+:::
+
+::: {.g-col-12 .g-col-md-6}
+### Educación
+* <i class="bi bi-mortarboard-fill"></i> **M. en C. en Oceanografía Costera**  
+  *Universidad Autónoma de Baja California (en curso)*
+* <i class="bi bi-mortarboard-fill"></i> **Pregrado en Ingeniería**  
+  *Universidad de Antioquia*
+:::
+:::
+:::
+
+:::
+:::
+:::
 
 

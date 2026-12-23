@@ -1,1 +1,72 @@
 /* css styles */
+/* Banner principal a pantalla completa */
+.hero-banner {
+  background: linear-gradient(135deg, #062b22 0%, #0d4a3a 60%, #083329 100%);
+  color: #f4f7f6;
+  padding: 4.5rem 1.5rem;
+  margin-top: -1.5rem;
+}
+
+.hero-container {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.hero-left {
+  text-align: center;
+  padding-right: 1.5rem;
+}
+
+.profile-pic {
+  width: 190px;
+  height: 190px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  margin-bottom: 1rem;
+}
+
+.hero-banner h2,
+.hero-banner h3 {
+  color: #ffffff;
+  border-bottom: none;
+  margin-top: 0.5rem;
+}
+
+.hero-name {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.social-links {
+  margin-top: 1.2rem;
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  font-size: 1.45rem;
+}
+
+.social-links a {
+  color: #e0f2ed;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.social-links a:hover {
+  color: #6ee7b7;
+  transform: translateY(-2px);
+}
+
+.btn-cv {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 0.55rem 1.2rem;
+  border-radius: 6px;
+  text-decoration: none;
+  margin-top: 0.5rem;
+  display: inline-block;
+}
+
+.btn-cv:hover {
+  background-color: rgba(255, 255, 255, 0.25);
+}
